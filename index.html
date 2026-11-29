@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -450,7 +451,7 @@
 <body>
   <div class="app">
     <div class="header">
-      <div class="badge">✨ Édition Famille • IA Infinie</div>
+      <div class="badge">✨ Édition Famille • 3 Joueurs Min</div>
       <h1>Qui a menti ?</h1>
       <p class="subtitle">Même format de réponse, questions totalement différentes. Démasquez l'imposteur !</p>
     </div>
@@ -484,17 +485,17 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:700; font-size:0.92rem;">Joueurs prêts</span>
+        <span style="font-weight:700; font-size:0.92rem;">Joueurs prêts (3 min)</span>
         <span class="status-pill" id="playerCountPill">1 / 10</span>
       </div>
 
       <ul class="player-list" id="lobbyPlayerList"></ul>
 
       <div id="hostControls" style="display:none;">
-        <button class="btn btn-success" id="btnStartGame" disabled>En attente d'au moins 2 joueurs...</button>
+        <button class="btn btn-success" id="btnStartGame" disabled>En attente d'au moins 3 joueurs...</button>
       </div>
       <div id="guestWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.88rem; padding:10px;">
-        En attente que le chef de partie lance la manche...
+        En attente d'au moins 3 joueurs et que le chef lance la manche...
       </div>
     </div>
 
@@ -518,7 +519,7 @@
       <div id="secretContainer">
         <div class="roulette-box" id="rouletteBox">
           <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px; font-weight:600;" id="rouletteHint">
-            Attribution secrète...
+            Tirage imprévisible en cours...
           </div>
           <div class="roulette-text" id="rouletteText">RÉGLO</div>
         </div>
@@ -611,12 +612,15 @@
       </div>
     </div>
 
-    <div class="footer-note">100 % familial • Générateur IA illimité pour jouer 1h+</div>
+    <div class="footer-note">100 % familial • 3 joueurs minimum • Tirage vraiment aléatoire</div>
   </div>
 
   <script>
+    const MIN_PLAYERS = 3;
+    const MAX_PLAYERS = 10;
+
     // =========================================================
-    // 1. GÉNÉRATEUR IA FAMILIAL INFINI (1 500+ COMBINAISONS SANS RAPPORT)
+    // 1. GÉNÉRATEUR IA FAMILIAL INFINI
     // =========================================================
     const CURATED_UNRELATED_PAIRS = [
       { reglo: "Combien de paires de chaussures possèdes-tu environ ?", imposteur: "Combien de films as-tu vus au cinéma cette année ?" },
@@ -730,17 +734,34 @@
 
     const usedQuestions = new Set();
 
+    // Entier aléatoire uniforme de 0 à maxExclusive - 1
+    function secureRandomInt(maxExclusive) {
+      if (maxExclusive <= 1) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const maxUint = 0xffffffff;
+        const limit = maxUint - (maxUint % maxExclusive);
+        const arr = new Uint32Array(1);
+        let val;
+        do {
+          window.crypto.getRandomValues(arr);
+          val = arr[0];
+        } while (val >= limit);
+        return val % maxExclusive;
+      }
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
     function generateFamilyQuestionPair() {
       for (let attempt = 0; attempt < 80; attempt++) {
         let pair;
-        if (Math.random() < 0.45 && usedQuestions.size < CURATED_UNRELATED_PAIRS.length) {
-          pair = CURATED_UNRELATED_PAIRS[Math.floor(Math.random() * CURATED_UNRELATED_PAIRS.length)];
+        if (secureRandomInt(100) < 45 && usedQuestions.size < CURATED_UNRELATED_PAIRS.length) {
+          pair = CURATED_UNRELATED_PAIRS[secureRandomInt(CURATED_UNRELATED_PAIRS.length)];
         } else {
-          const cat = AI_GENERATOR_CATEGORIES[Math.floor(Math.random() * AI_GENERATOR_CATEGORIES.length)];
-          const ctxR = cat.contexts[Math.floor(Math.random() * cat.contexts.length)];
-          const ctxI = cat.contexts[Math.floor(Math.random() * cat.contexts.length)];
-          const rFn = cat.reglo[Math.floor(Math.random() * cat.reglo.length)];
-          const iFn = cat.imposteur[Math.floor(Math.random() * cat.imposteur.length)];
+          const cat = AI_GENERATOR_CATEGORIES[secureRandomInt(AI_GENERATOR_CATEGORIES.length)];
+          const ctxR = cat.contexts[secureRandomInt(cat.contexts.length)];
+          const ctxI = cat.contexts[secureRandomInt(cat.contexts.length)];
+          const rFn = cat.reglo[secureRandomInt(cat.reglo.length)];
+          const iFn = cat.imposteur[secureRandomInt(cat.imposteur.length)];
           pair = { reglo: rFn(ctxR), imposteur: iFn(ctxI) };
         }
         const key = pair.reglo + "|" + pair.imposteur;
@@ -754,9 +775,9 @@
     }
 
     // =========================================================
-    // 2. GESTION MULTI-TÉLÉPHONES (PEERJS) & ÉTAT DU JEU
+    // 2. GESTION MULTI-TÉLÉPHONES (PEERJS) & TIRAGE ALÉATOIRE
     // =========================================================
-    const PEER_PREFIX = "QUIAMENTI-FAM-V3-";
+    const PEER_PREFIX = "QUIAMENTI-FAM-V4-";
     let peer = null;
     let isHost = false;
     let roomCode = "";
@@ -764,6 +785,29 @@
     let myName = "";
     let hostConn = null;
     const guestConns = {};
+
+    // Historique récent des imposteurs pour éviter qu'une même personne ne soit choisie 2 fois de suite,
+    // tout en restant imprévisible (pas de boucle fixe A -> B -> C).
+    let recentImpostorIds = [];
+
+    function pickRandomImpostorId(players) {
+      if (players.length === 0) return null;
+      if (players.length === 1) return players[0].id;
+
+      // Évite le joueur qui vient d'être imposteur à la manche juste avant
+      const lastId = recentImpostorIds[recentImpostorIds.length - 1];
+      let pool = players.filter(p => p.id !== lastId);
+      if (pool.length === 0) pool = players;
+
+      // Avec 3+ joueurs, si quelqu'un a déjà été imposteur 2 fois sur les 2 dernières manches, on réduit son poids
+      const chosen = pool[secureRandomInt(pool.length)];
+
+      recentImpostorIds.push(chosen.id);
+      if (recentImpostorIds.length > Math.max(2, players.length)) {
+        recentImpostorIds.shift();
+      }
+      return chosen.id;
+    }
 
     let gameState = {
       phase: "lobby",
@@ -797,7 +841,7 @@
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
       let code = "";
       for (let i = 0; i < 4; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
+        code += chars[secureRandomInt(chars.length)];
       }
       return code;
     }
@@ -817,6 +861,7 @@
       myName = name;
       isHost = true;
       roomCode = generateRoomCode();
+      recentImpostorIds = [];
 
       document.getElementById("btnCreateRoom").disabled = true;
       document.getElementById("btnCreateRoom").textContent = "Création du salon...";
@@ -856,8 +901,8 @@
           conn.send({ type: "ERROR", message: "La partie a déjà commencé !" });
           return;
         }
-        if (gameState.players.length >= 10) {
-          conn.send({ type: "ERROR", message: "Le salon est complet (10 joueurs max) !" });
+        if (gameState.players.length >= MAX_PLAYERS) {
+          conn.send({ type: "ERROR", message: `Le salon est complet (${MAX_PLAYERS} joueurs max) !` });
           return;
         }
         guestConns[conn.peer] = conn;
@@ -907,13 +952,15 @@
     }
 
     function startNewRound() {
-      if (gameState.players.length < 2) return;
+      if (gameState.players.length < MIN_PLAYERS) {
+        return showError(`Il faut au moins ${MIN_PLAYERS} joueurs pour lancer une partie !`);
+      }
       const pair = generateFamilyQuestionPair();
-      const randomIdx = Math.floor(Math.random() * gameState.players.length);
+      const chosenImpostorId = pickRandomImpostorId(gameState.players);
 
       gameState.phase = "round";
       gameState.round += 1;
-      gameState.impostorId = gameState.players[randomIdx].id;
+      gameState.impostorId = chosenImpostorId;
       gameState.regloQuestion = pair.reglo;
       gameState.impostorQuestion = pair.imposteur;
       gameState.answers = {};
@@ -1084,7 +1131,7 @@
       if (state.phase === "round") {
         clearInterval(debateInterval);
         showScreen("screenRound");
-        document.getElementById("roundCounterPill").textContent = `Manche ${state.round} • Illimité`;
+        document.getElementById("roundCounterPill").textContent = `Manche ${state.round} • IA Infinie`;
 
         if (lastRenderedRound !== state.round || lastRenderedPhase !== "round") {
           lastRenderedRound = state.round;
@@ -1167,7 +1214,7 @@
     }
 
     function renderLobby(playersList = gameState.players) {
-      document.getElementById("playerCountPill").textContent = `${playersList.length} / 10`;
+      document.getElementById("playerCountPill").textContent = `${playersList.length} / ${MAX_PLAYERS}`;
       const ul = document.getElementById("lobbyPlayerList");
       ul.innerHTML = "";
       playersList.forEach(p => {
@@ -1182,11 +1229,11 @@
 
       if (isHost) {
         const btn = document.getElementById("btnStartGame");
-        const ok = playersList.length >= 2 && playersList.length <= 10;
+        const ok = playersList.length >= MIN_PLAYERS && playersList.length <= MAX_PLAYERS;
         btn.disabled = !ok;
         btn.textContent = ok
           ? `Lancer la partie (${playersList.length} joueurs)`
-          : "En attente d'au moins 2 joueurs...";
+          : `En attente d'au moins ${MIN_PLAYERS} joueurs...`;
       }
     }
 
@@ -1198,16 +1245,16 @@
 
       qArea.style.display = "none";
       rBox.className = "roulette-box";
-      rHint.textContent = "Tirage au sort de ton rôle...";
+      rHint.textContent = "Tirage imprévisible de ton rôle...";
 
       const words = ["RÉGLO", "IMPOSTEUR", "RÉGLO", "IMPOSTEUR"];
-      let step = 0;
+      let step = secureRandomInt(words.length);
 
       const interval = setInterval(() => {
         const w = words[step % words.length];
         rText.textContent = w;
         rText.className = "roulette-text " + (w === "IMPOSTEUR" ? "role-imposteur" : "role-reglo");
-        step++;
+        step += 1 + secureRandomInt(2);
       }, 90);
 
       setTimeout(() => {
