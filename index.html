@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Qui a menti ? — Édition Famille</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --reglo: #10b981;
+      --imposteur: #f43f5e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e1b4b, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(30, 41, 59, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    p.subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--card-light);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    input.code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      font-weight: 800;
+      text-align: center;
+      font-size: 1.3rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--card-light);
+      color: var(--text);
+      margin-top: 10px;
+    }
+
+    .btn-success {
+      background: var(--reglo);
+      color: #052e16;
+    }
+
+    .btn-danger {
+      background: var(--imposteur);
+      color: white;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin: 18px 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--card-light);
+    }
+
+    .divider span {
+      padding: 0 12px;
+    }
+
+    .room-code-box {
+      background: var(--bg);
+      border: 2px dashed var(--primary);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .room-code-box .label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .room-code-box .code {
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: #a5b4fc;
+      margin-top: 4px;
+      user-select: all;
+    }
+
+    .player-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 18px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .player-item {
+      background: var(--bg);
+      padding: 11px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .player-name {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .crown {
+      font-size: 0.9rem;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+    }
+
+    /* Roulette Rôle */
+    .roulette-box {
+      background: var(--bg);
+      border-radius: 20px;
+      padding: 36px 16px;
+      text-align: center;
+      border: 2px solid var(--card-light);
+      margin: 14px 0;
+    }
+
+    .roulette-text {
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.15s;
+    }
+
+    .role-reglo {
+      color: var(--reglo);
+      text-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+    }
+
+    .role-imposteur {
+      color: var(--imposteur);
+      text-shadow: 0 0 24px rgba(244, 63, 94, 0.35);
+    }
+
+    .question-card {
+      background: var(--bg);
+      border-radius: 18px;
+      padding: 18px;
+      margin: 14px 0;
+      border: 1px solid var(--card-light);
+      position: relative;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .blurred {
+      filter: blur(8px);
+      user-select: none;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+    }
+
+    .answers-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .answer-card {
+      background: var(--bg);
+      border: 1px solid var(--card-light);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .answer-author {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #a5b4fc;
+      margin-bottom: 4px;
+    }
+
+    .answer-val {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .vote-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--card-light);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .vote-btn.selected {
+      border-color: var(--imposteur);
+      background: rgba(244, 63, 94, 0.15);
+    }
+
+    .reveal-box {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--card-light);
+    }
+
+    .error-msg {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid var(--imposteur);
+      color: #fda4af;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="badge">Édition Famille • 2 à 10 joueurs</div>
+      <h1>Qui a menti ?</h1>
+      <p class="subtitle" id="headerSub">Chacun sur son téléphone. Un seul imposteur parmi les Réglo !</p>
+    </div>
+
+    <div class="error-msg" id="errorBox"></div>
+
+    <!-- ÉCRAN 1 : ACCUEIL -->
+    <div class="screen active" id="screenHome">
+      <div class="input-group">
+        <label for="playerNameInput">Ton prénom</label>
+        <input type="text" id="playerNameInput" maxlength="16" placeholder="Ex : Lucas, Maman, Papa..." />
+      </div>
+
+      <button class="btn btn-primary" id="btnCreateRoom">Créer une partie (Chef)</button>
+
+      <div class="divider"><span>OU REJOINDRE</span></div>
+
+      <div class="input-group">
+        <label for="roomCodeInput">Code de la partie (4 lettres)</label>
+        <input type="text" id="roomCodeInput" class="code-input" maxlength="4" placeholder="ABCD" />
+      </div>
+
+      <button class="btn btn-secondary" id="btnJoinRoom">Rejoindre le salon</button>
+    </div>
+
+    <!-- ÉCRAN 2 : SALON D'ATTENTE -->
+    <div class="screen" id="screenLobby">
+      <div class="room-code-box">
+        <div class="label">Code à partager aux joueurs</div>
+        <div class="code" id="displayRoomCode">----</div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:700; font-size:0.95rem;">Joueurs connectés</span>
+        <span class="status-pill" id="playerCountPill">1 / 10</span>
+      </div>
+
+      <ul class="player-list" id="lobbyPlayerList"></ul>
+
+      <div id="hostControls" style="display:none;">
+        <button class="btn btn-success" id="btnStartGame" disabled>Lancer la partie (min. 2)</button>
+      </div>
+      <div id="guestWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.9rem; padding:10px;">
+        En attente que le chef lance la manche...
+      </div>
+    </div>
+
+    <!-- ÉCRAN 3 : ROULETTE DE RÔLE & QUESTION -->
+    <div class="screen" id="screenRound">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="status-pill" id="roundCounterPill">Manche 1 • Illimité</span>
+        <button class="btn-secondary" id="btnTogglePrivacy" style="width:auto; margin:0; padding:6px 12px; font-size:0.8rem; border-radius:10px;">👁️ Masquer</button>
+      </div>
+
+      <div class="roulette-box" id="rouletteBox">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;" id="rouletteHint">Attribution secrète en cours...</div>
+        <div class="roulette-text" id="rouletteText">RÉGLO</div>
+      </div>
+
+      <div id="questionArea" style="display:none;">
+        <div class="question-card">
+          <div style="font-size:0.78rem; color:var(--muted); font-weight:700; text-transform:uppercase;">Ta question secrète :</div>
+          <div class="question-text" id="myQuestionText"></div>
+        </div>
+
+        <div id="answerInputZone">
+          <div class="input-group">
+            <label for="myAnswerInput">Ta réponse (courte et naturelle)</label>
+            <input type="text" id="myAnswerInput" maxlength="80" placeholder="Écris ta réponse ici..." />
+          </div>
+          <button class="btn btn-primary" id="btnSubmitAnswer">Envoyer ma réponse</button>
+        </div>
+
+        <div id="answerSentZone" style="display:none; text-align:center; padding:14px; background:var(--bg); border-radius:14px;">
+          <div style="font-weight:700; color:var(--reglo);">✅ Réponse envoyée !</div>
+          <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;" id="answersProgressText">En attente des autres joueurs...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN 4 : DÉBAT & VOTE -->
+    <div class="screen" id="screenVote">
+      <div class="question-card" style="border-color: var(--primary);">
+        <div style="font-size:0.75rem; color:#a5b4fc; font-weight:700; text-transform:uppercase;">Question officielle des Réglo :</div>
+        <div class="question-text" id="officialQuestionText"></div>
+      </div>
+
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">
+        Comparez les réponses à voix haute, puis votez contre celui qui a eu une question différente !
+      </p>
+
+      <div class="answers-grid" id="allAnswersList"></div>
+
+      <div id="voteArea">
+        <label style="margin-top:12px;">Qui est l'imposteur selon toi ?</label>
+        <div class="answers-grid" id="voteButtonsList"></div>
+        <button class="btn btn-danger" id="btnConfirmVote" disabled style="margin-top:10px;">Confirmer mon vote</button>
+      </div>
+
+      <div id="voteSentZone" style="display:none; text-align:center; padding:14px; background:var(--bg); border-radius:14px; margin-top:10px;">
+        <div style="font-weight:700; color:var(--warning);">🗳️ Vote enregistré !</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;" id="votesProgressText">En attente des autres votes...</div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN 5 : RÉSULTATS & SCORES -->
+    <div class="screen" id="screenResults">
+      <div class="reveal-box" style="text-align:center;">
+        <div style="font-size:0.82rem; color:var(--muted); text-transform:uppercase;">L'imposteur de la manche était</div>
+        <div style="font-size:1.75rem; font-weight:900; color:var(--imposteur); margin:6px 0;" id="revealImpostorName">---</div>
+        <div style="font-size:0.88rem; color:var(--text);" id="revealOutcomeText"></div>
+      </div>
+
+      <div class="reveal-box">
+        <div style="font-size:0.78rem; color:var(--reglo); font-weight:700;">QUESTION DES RÉGLO :</div>
+        <div style="font-size:0.95rem; margin-bottom:10px;" id="revealRegloQ"></div>
+        <div style="font-size:0.78rem; color:var(--imposteur); font-weight:700;">QUESTION DE L'IMPOSTEUR :</div>
+        <div style="font-size:0.95rem;" id="revealImpostorQ"></div>
+      </div>
+
+      <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">Classement général</div>
+      <ul class="player-list" id="scoreBoardList"></ul>
+
+      <div id="hostNextControls" style="display:none;">
+        <button class="btn btn-primary" id="btnNextRound">Manche suivante (nouvelle question IA)</button>
+      </div>
+      <div id="guestNextWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.88rem; padding:8px;">
+        Le chef peut lancer la manche suivante quand vous êtes prêts !
+      </div>
+    </div>
+
+    <div class="footer-note">Questions 100 % adaptées à toute la famille</div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. GÉNÉRATEUR IA FAMILIAL INFINI (ZÉRO SUJET GÊNANT)
+    // =========================================================
+    const BASE_PAIRS = [
+      { reglo: "Quel est ton plat préféré que tu pourrais manger toutes les semaines ?", imposteur: "Quel est le plat que tu cuisines le mieux ?" },
+      { reglo: "Quelle destination rêves-tu de visiter un jour ?", imposteur: "Où es-tu déjà parti en vacances et tu as adoré ?" },
+      { reglo: "Quel film ou dessin animé as-tu vu plusieurs fois sans te lasser ?", imposteur: "Quel film as-tu vu récemment ?" },
+      { reglo: "À quelle heure te lèves-tu généralement le dimanche ?", imposteur: "À quelle heure te lèves-tu en semaine ?" },
+      { reglo: "Quel animal aimerais-tu avoir à la maison ?", imposteur: "De quel animal as-tu un peu peur ?" },
+      { reglo: "Quelle est ta saison préférée de l'année ?", imposteur: "Quelle saison trouves-tu la plus fatigante ?" },
+      { reglo: "Quel super-pouvoir aimerais-tu posséder ?", imposteur: "Quel talent aimerais-tu apprendre rapidement ?" },
+      { reglo: "Quel parfum de glace choisis-tu toujours en premier ?", imposteur: "Quel parfum de glace tu n'aimes pas trop ?" },
+      { reglo: "Quel objet emportes-tu toujours quand tu sors de chez toi ?", imposteur: "Quel objet oublies-tu le plus souvent à la maison ?" },
+      { reglo: "Quel sport aimes-tu regarder à la télé ?", imposteur: "Quel sport aimais-tu faire à l'école ?" },
+      { reglo: "Quelle matière préférais-tu à l'école ?", imposteur: "Dans quelle matière avais-tu besoin d'aide à l'école ?" },
+      { reglo: "Quel est ton dessert favori au restaurant ?", imposteur: "Quel dessert sais-tu préparer maison ?" },
+      { reglo: "Quelle tâche ménagère te dérange le moins ?", imposteur: "Quelle tâche ménagère repousses-tu toujours ?" },
+      { reglo: "Quel jeu de société met toujours une bonne ambiance en famille ?", imposteur: "À quel jeu de cartes joues-tu le mieux ?" },
+      { reglo: "Quelle boisson commandes-tu le plus souvent au café ?", imposteur: "Quelle boisson bois-tu au petit-déjeuner ?" }
+    ];
+
+    // Moteur combinatoire pour générer une infinité de questions familiales cohérentes
+    const AI_TEMPLATES = [
+      {
+        themes: ["au petit-déjeuner", "pour le goûter", "un dimanche midi", "en pique-nique", "en hiver"],
+        reglo: (t) => `Qu'est-ce que tu aimes le plus manger ou boire ${t} ?`,
+        imposteur: (t) => `Qu'est-ce que tu évites absolument de prendre ${t} ?`
+      },
+      {
+        themes: ["en voiture sur un long trajet", "dans une salle d'attente", "un jour de pluie", "en vacances à la mer", "à la montagne"],
+        reglo: (t) => `Quelle activité préfères-tu faire ${t} ?`,
+        imposteur: (t) => `Qu'est-ce qui t'ennuie le plus ${t} ?`
+      },
+      {
+        themes: ["un acteur ou une actrice", "un chanteur ou un groupe", "un sportif célèbre", "un personnage de film", "un humoriste"],
+        reglo: (t) => `Cite ${t} que tu apprécies beaucoup.`,
+        imposteur: (t) => `Cite ${t} que tout le monde connaît mais sans plus pour toi.`
+      },
+      {
+        themes: ["dans la cuisine", "dans le salon", "dans ta valise", "dans le garage ou le placard", "sur ton téléphone"],
+        reglo: (t) => `Quel est l'objet ou l'appli le plus utile ${t} ?`,
+        imposteur: (t) => `Quel objet ne sert presque jamais ${t} ?`
+      },
+      {
+        themes: ["un légume", "un fruit", "un fromage", "une pâtisserie", "une épice ou herbe aromatique"],
+        reglo: (t) => `Cite ${t} que tu adores cuisiner ou manger.`,
+        imposteur: (t) => `Cite ${t} que tu achètes rarement.`
+      },
+      {
+        themes: ["une ville de France", "un pays d'Europe", "un monument connu", "un parc d'attractions ou musée"],
+        reglo: (t) => `Cite ${t} que tu conseillerais à un ami de visiter.`,
+        imposteur: (t) => `Cite ${t} où tu n'es encore jamais allé.`
+      },
+      {
+        themes: ["un métier", "un instrument de musique", "une langue étrangère", "un loisir créatif"],
+        reglo: (t) => `Cite ${t} qui te fascine ou que tu aimerais maîtriser.`,
+        imposteur: (t) => `Cite ${t} qui te semble super difficile à apprendre.`
+      },
+      {
+        themes: ["à Noël", "pour un anniversaire", "le week-end", "pendant les fêtes de fin d'année"],
+        reglo: (t) => `Quel est ton meilleur souvenir ou rituel ${t} ?`,
+        imposteur: (t) => `Quel cadeau ou surprise aimerais-tu recevoir ${t} ?`
+      }
+    ];
+
+    const usedQuestions = new Set();
+
+    function generateFamilyQuestionPair() {
+      // Mélange entre les questions écrites à la main et le générateur combinatoire infini
+      for (let attempt = 0; attempt < 40; attempt++) {
+        let pair;
+        if (Math.random() < 0.35 && usedQuestions.size < BASE_PAIRS.length) {
+          pair = BASE_PAIRS[Math.floor(Math.random() * BASE_PAIRS.length)];
+        } else {
+          const tpl = AI_TEMPLATES[Math.floor(Math.random() * AI_TEMPLATES.length)];
+          const theme = tpl.themes[Math.floor(Math.random() * tpl.themes.length)];
+          pair = {
+            reglo: tpl.reglo(theme),
+            imposteur: tpl.imposteur(theme)
+          };
+        }
+        const key = pair.reglo + "|" + pair.imposteur;
+        if (!usedQuestions.has(key)) {
+          usedQuestions.add(key);
+          return pair;
+        }
+      }
+      // Si tout a été vu après des dizaines de manches, on réinitialise la mémoire
+      usedQuestions.clear();
+      return BASE_PAIRS[0];
+    }
+
+    // =========================================================
+    // 2. GESTION MULTI-TÉLÉPHONES (PEERJS) & ÉTAT DU JEU
+    // =========================================================
+    const PEER_PREFIX = "QUIAMENTI-FAMILLE-2026-";
+    let peer = null;
+    let isHost = false;
+    let roomCode = "";
+    let myId = "";
+    let myName = "";
+    let hostConn = null;
+    const guestConns = {}; // id -> DataConnection
+
+    // État global géré par le chef de partie
+    let gameState = {
+      phase: "lobby", // lobby | round | vote | results
+      round: 0,
+      players: [], // { id, name, score, isHost }
+      impostorId: null,
+      regloQuestion: "",
+      impostorQuestion: "",
+      answers: {}, // playerId -> string
+      votes: {},   // voterId -> targetId
+      lastOutcome: ""
+    };
+
+    let selectedVoteTarget = null;
+    let isQuestionHidden = false;
+
+    // Utilitaires UI
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      setTimeout(() => { box.style.display = "none"; }, 4500);
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // =========================================================
+    // 3. LOGIQUE CHEF DE PARTIE (HÔTE)
+    // =========================================================
+    document.getElementById("btnCreateRoom").addEventListener("click", () => {
+      const name = document.getElementById("playerNameInput").value.trim();
+      if (!name) return showError("Entre ton prénom avant de créer la partie !");
+      myName = name;
+      isHost = true;
+      roomCode = generateRoomCode();
+
+      document.getElementById("btnCreateRoom").disabled = true;
+      document.getElementById("btnCreateRoom").textContent = "Création du salon...";
+
+      peer = new Peer(PEER_PREFIX + roomCode);
+
+      peer.on("open", (id) => {
+        myId = id;
+        gameState.players = [{ id: myId, name: myName, score: 0, isHost: true }];
+        document.getElementById("displayRoomCode").textContent = roomCode;
+        document.getElementById("hostControls").style.display = "block";
+        showScreen("screenLobby");
+        renderLobby();
+      });
+
+      peer.on("connection", (conn) => {
+        conn.on("data", (data) => handleClientMessage(conn, data));
+        conn.on("close", () => {
+          if (gameState.phase === "lobby") {
+            gameState.players = gameState.players.filter(p => p.id !== conn.peer);
+            delete guestConns[conn.peer];
+            broadcastState();
+          }
+        });
+      });
+
+      peer.on("error", (err) => {
+        document.getElementById("btnCreateRoom").disabled = false;
+        document.getElementById("btnCreateRoom").textContent = "Créer une partie (Chef)";
+        showError("Erreur de connexion réseau. Réessaie !");
+      });
+    });
+
+    function handleClientMessage(conn, data) {
+      if (data.type === "JOIN") {
+        if (gameState.phase !== "lobby") {
+          conn.send({ type: "ERROR", message: "La partie a déjà commencé !" });
+          return;
+        }
+        if (gameState.players.length >= 10) {
+          conn.send({ type: "ERROR", message: "Le salon est complet (10 joueurs max) !" });
+          return;
+        }
+        guestConns[conn.peer] = conn;
+        const cleanName = (data.name || "Joueur").slice(0, 16);
+        gameState.players.push({ id: conn.peer, name: cleanName, score: 0, isHost: false });
+        broadcastState();
+      }
+
+      if (data.type === "SUBMIT_ANSWER" && gameState.phase === "round") {
+        gameState.answers[conn.peer] = (data.answer || "...").trim().slice(0, 80);
+        checkAllAnswersIn();
+      }
+
+      if (data.type === "SUBMIT_VOTE" && gameState.phase === "vote") {
+        gameState.votes[conn.peer] = data.targetId;
+        checkAllVotesIn();
+      }
+    }
+
+    function broadcastState() {
+      // Met à jour l'hôte
+      applyStateToUI(gameState);
+      // Envoie à chaque invité (en masquant la question de l'autre rôle pour éviter toute fuite)
+      Object.values(guestConns).forEach(conn => {
+        if (conn.open) {
+          conn.send({ type: "STATE", state: buildSafeStateForPlayer(conn.peer) });
+        }
+      });
+    }
+
+    function buildSafeStateForPlayer(playerId) {
+      const isImp = playerId === gameState.impostorId;
+      return {
+        phase: gameState.phase,
+        round: gameState.round,
+        players: gameState.players,
+        isImpostor: gameState.phase === "results" ? isImp : isImp,
+        myQuestion: gameState.phase === "lobby" ? "" : (isImp ? gameState.impostorQuestion : gameState.regloQuestion),
+        regloQuestion: (gameState.phase === "vote" || gameState.phase === "results") ? gameState.regloQuestion : "",
+        impostorQuestion: gameState.phase === "results" ? gameState.impostorQuestion : "",
+        impostorId: gameState.phase === "results" ? gameState.impostorId : null,
+        answersCount: Object.keys(gameState.answers).length,
+        hasAnswered: Boolean(gameState.answers[playerId]),
+        answers: gameState.phase === "vote" || gameState.phase === "results" ? gameState.answers : {},
+        votesCount: Object.keys(gameState.votes).length,
+        hasVoted: Boolean(gameState.votes[playerId]),
+        lastOutcome: gameState.lastOutcome
+      };
+    }
+
+    function startNewRound() {
+      if (gameState.players.length < 2) return;
+      const pair = generateFamilyQuestionPair();
+      const randomIdx = Math.floor(Math.random() * gameState.players.length);
+
+      gameState.phase = "round";
+      gameState.round += 1;
+      gameState.impostorId = gameState.players[randomIdx].id;
+      gameState.regloQuestion = pair.reglo;
+      gameState.impostorQuestion = pair.imposteur;
+      gameState.answers = {};
+      gameState.votes = {};
+      gameState.lastOutcome = "";
+
+      broadcastState();
+    }
+
+    document.getElementById("btnStartGame").addEventListener("click", startNewRound);
+    document.getElementById("btnNextRound").addEventListener("click", startNewRound);
+
+    function checkAllAnswersIn() {
+      if (Object.keys(gameState.answers).length >= gameState.players.length) {
+        gameState.phase = "vote";
+      }
+      broadcastState();
+    }
+
+    function checkAllVotesIn() {
+      if (Object.keys(gameState.votes).length >= gameState.players.length) {
+        // Calcul des scores
+        const voteCounts = {};
+        Object.values(gameState.votes).forEach(targetId => {
+          voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
+        });
+
+        let maxVotes = 0;
+        let topTargets = [];
+        Object.entries(voteCounts).forEach(([id, count]) => {
+          if (count > maxVotes) {
+            maxVotes = count;
+            topTargets = [id];
+          } else if (count === maxVotes) {
+            topTargets.push(id);
+          }
+        });
+
+        const impostorCaught = topTargets.length === 1 && topTargets[0] === gameState.impostorId;
+
+        gameState.players.forEach(p => {
+          if (impostorCaught) {
+            // Chaque Réglo qui a voté juste gagne +2 pts (ou +1 pt pour les autres Réglo)
+            if (p.id !== gameState.impostorId) {
+              p.score += (gameState.votes[p.id] === gameState.impostorId) ? 2 : 1;
+            }
+          } else {
+            // L'imposteur a réussi à berner la famille : +3 pts pour lui !
+            if (p.id === gameState.impostorId) {
+              p.score += 3;
+            }
+          }
+        });
+
+        gameState.lastOutcome = impostorCaught
+          ? "🕵️ Démasqué ! Les Réglo ont déjoué son mensonge."
+          : "🎭 Bien joué ! L'imposteur a réussi à se fondre dans la masse (+3 pts).";
+
+        gameState.phase = "results";
+      }
+      broadcastState();
+    }
+
+    // =========================================================
+    // 4. LOGIQUE INVITÉ (REJOINDRE AVEC LE CODE)
+    // =========================================================
+    document.getElementById("btnJoinRoom").addEventListener("click", () => {
+      const name = document.getElementById("playerNameInput").value.trim();
+      const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+
+      if (!name) return showError("Entre ton prénom !");
+      if (code.length !== 4) return showError("Entre le code à 4 lettres du chef de partie !");
+
+      myName = name;
+      isHost = false;
+      roomCode = code;
+
+      document.getElementById("btnJoinRoom").disabled = true;
+      document.getElementById("btnJoinRoom").textContent = "Connexion...";
+
+      peer = new Peer();
+      peer.on("open", (id) => {
+        myId = id;
+        hostConn = peer.connect(PEER_PREFIX + roomCode);
+
+        hostConn.on("open", () => {
+          hostConn.send({ type: "JOIN", name: myName });
+          document.getElementById("displayRoomCode").textContent = roomCode;
+          document.getElementById("guestWaitMsg").style.display = "block";
+          showScreen("screenLobby");
+        });
+
+        hostConn.on("data", (data) => {
+          if (data.type === "ERROR") {
+            showError(data.message);
+            document.getElementById("btnJoinRoom").disabled = false;
+            document.getElementById("btnJoinRoom").textContent = "Rejoindre le salon";
+          }
+          if (data.type === "STATE") {
+            applyStateToUI(data.state);
+          }
+        });
+
+        hostConn.on("close", () => {
+          showError("Le chef de partie a fermé le salon.");
+          showScreen("screenHome");
+        });
+      });
+
+      peer.on("error", () => {
+        document.getElementById("btnJoinRoom").disabled = false;
+        document.getElementById("btnJoinRoom").textContent = "Rejoindre le salon";
+        showError("Salon introuvable. Vérifie le code à 4 lettres !");
+      });
+    });
+
+    // =========================================================
+    // 5. RENDU DES ÉCRANS & ROULETTE DE RÔLE
+    // =========================================================
+    let lastRenderedRound = 0;
+    let lastRenderedPhase = "";
+
+    function applyStateToUI(rawState) {
+      const state = isHost ? buildSafeStateForPlayer(myId) : rawState;
+
+      if (state.phase === "lobby") {
+        showScreen("screenLobby");
+        renderLobby(state.players);
+      }
+
+      if (state.phase === "round") {
+        showScreen("screenRound");
+        document.getElementById("roundCounterPill").textContent = `Manche ${state.round} • Illimité`;
+
+        // Lancer l'animation roulette uniquement au début de chaque nouvelle manche
+        if (lastRenderedRound !== state.round || lastRenderedPhase !== "round") {
+          lastRenderedRound = state.round;
+          lastRenderedPhase = "round";
+          selectedVoteTarget = null;
+          isQuestionHidden = false;
+          document.getElementById("myQuestionText").classList.remove("blurred");
+          document.getElementById("btnTogglePrivacy").textContent = "👁️ Masquer";
+          document.getElementById("myAnswerInput").value = "";
+
+          runRoleRoulette(state.isImpostor, state.myQuestion);
+        }
+
+        if (state.hasAnswered) {
+          document.getElementById("answerInputZone").style.display = "none";
+          document.getElementById("answerSentZone").style.display = "block";
+          document.getElementById("answersProgressText").textContent =
+            `${state.answersCount} / ${state.players.length} joueurs ont répondu...`;
+        } else {
+          document.getElementById("answerInputZone").style.display = "block";
+          document.getElementById("answerSentZone").style.display = "none";
+        }
+      }
+
+      if (state.phase === "vote") {
+        lastRenderedPhase = "vote";
+        showScreen("screenVote");
+        document.getElementById("officialQuestionText").textContent = state.regloQuestion;
+
+        // Afficher toutes les réponses
+        const answersList = document.getElementById("allAnswersList");
+        answersList.innerHTML = "";
+        state.players.forEach(p => {
+          const ans = state.answers[p.id] || "...";
+          const div = document.createElement("div");
+          div.className = "answer-card";
+          div.innerHTML = `<div class="answer-author">${escapeHtml(p.name)}</div><div class="answer-val">« ${escapeHtml(ans)} »</div>`;
+          answersList.appendChild(div);
+        });
+
+        if (state.hasVoted) {
+          document.getElementById("voteArea").style.display = "none";
+          document.getElementById("voteSentZone").style.display = "block";
+          document.getElementById("votesProgressText").textContent =
+            `${state.votesCount} / ${state.players.length} votes enregistrés...`;
+        } else {
+          document.getElementById("voteArea").style.display = "block";
+          document.getElementById("voteSentZone").style.display = "none";
+          renderVoteButtons(state.players);
+        }
+      }
+
+      if (state.phase === "results") {
+        lastRenderedPhase = "results";
+        showScreen("screenResults");
+
+        const imp = state.players.find(p => p.id === state.impostorId);
+        document.getElementById("revealImpostorName").textContent = imp ? imp.name : "Inconnu";
+        document.getElementById("revealOutcomeText").textContent = state.lastOutcome;
+        document.getElementById("revealRegloQ").textContent = state.regloQuestion;
+        document.getElementById("revealImpostorQ").textContent = state.impostorQuestion;
+
+        // Classement trié
+        const sorted = [...state.players].sort((a, b) => b.score - a.score);
+        const sb = document.getElementById("scoreBoardList");
+        sb.innerHTML = "";
+        sorted.forEach((p, idx) => {
+          const li = document.createElement("li");
+          li.className = "player-item";
+          li.innerHTML = `
+            <span class="player-name">${idx === 0 ? "🏆 " : ""}${escapeHtml(p.name)}</span>
+            <span style="font-weight:800; color:#a5b4fc;">${p.score} pt${p.score > 1 ? "s" : ""}</span>
+          `;
+          sb.appendChild(li);
+        });
+
+        document.getElementById("hostNextControls").style.display = isHost ? "block" : "none";
+        document.getElementById("guestNextWaitMsg").style.display = isHost ? "none" : "block";
+      }
+    }
+
+    function renderLobby(playersList = gameState.players) {
+      document.getElementById("playerCountPill").textContent = `${playersList.length} / 10`;
+      const ul = document.getElementById("lobbyPlayerList");
+      ul.innerHTML = "";
+      playersList.forEach(p => {
+        const li = document.createElement("li");
+        li.className = "player-item";
+        li.innerHTML = `
+          <span class="player-name">${escapeHtml(p.name)}</span>
+          ${p.isHost ? '<span class="crown">👑 Chef</span>' : '<span style="color:var(--reglo); font-size:0.8rem;">Prêt</span>'}
+        `;
+        ul.appendChild(li);
+      });
+
+      if (isHost) {
+        const btn = document.getElementById("btnStartGame");
+        const ok = playersList.length >= 2 && playersList.length <= 10;
+        btn.disabled = !ok;
+        btn.textContent = ok
+          ? `Lancer la partie (${playersList.length} joueurs)`
+          : "En attente d'au moins 2 joueurs...";
+      }
+    }
+
+    function runRoleRoulette(isImpostor, questionText) {
+      const rText = document.getElementById("rouletteText");
+      const rHint = document.getElementById("rouletteHint");
+      const qArea = document.getElementById("questionArea");
+
+      qArea.style.display = "none";
+      rHint.textContent = "Tirage au sort de ton rôle...";
+      rText.className = "roulette-text";
+
+      const words = ["RÉGLO", "IMPOSTEUR", "RÉGLO", "IMPOSTEUR"];
+      let step = 0;
+
+      const interval = setInterval(() => {
+        const w = words[step % words.length];
+        rText.textContent = w;
+        rText.className = "roulette-text " + (w === "IMPOSTEUR" ? "role-imposteur" : "role-reglo");
+        step++;
+      }, 95);
+
+      setTimeout(() => {
+        clearInterval(interval);
+        if (isImpostor) {
+          rText.textContent = "IMPOSTEUR";
+          rText.className = "roulette-text role-imposteur";
+          rHint.textContent = "Chut ! Ta question est légèrement différente. Reste crédible !";
+        } else {
+          rText.textContent = "RÉGLO";
+          rText.className = "roulette-text role-reglo";
+          rHint.textContent = "Tu es Réglo ! Réponds honnêtement à ta question.";
+        }
+        document.getElementById("myQuestionText").textContent = questionText;
+        qArea.style.display = "block";
+      }, 1700);
+    }
+
+    // Bouton anti-curieux pour masquer sa question
+    document.getElementById("btnTogglePrivacy").addEventListener("click", () => {
+      isQuestionHidden = !isQuestionHidden;
+      const qEl = document.getElementById("myQuestionText");
+      const rEl = document.getElementById("rouletteText");
+      if (isQuestionHidden) {
+        qEl.classList.add("blurred");
+        rEl.classList.add("blurred");
+        document.getElementById("btnTogglePrivacy").textContent = "🙈 Afficher";
+      } else {
+        qEl.classList.remove("blurred");
+        rEl.classList.remove("blurred");
+        document.getElementById("btnTogglePrivacy").textContent = "👁️ Masquer";
+      }
+    });
+
+    // Envoi de réponse
+    document.getElementById("btnSubmitAnswer").addEventListener("click", () => {
+      const val = document.getElementById("myAnswerInput").value.trim();
+      if (!val) return showError("Écris une petite réponse avant d'envoyer !");
+
+      if (isHost) {
+        gameState.answers[myId] = val;
+        checkAllAnswersIn();
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: "SUBMIT_ANSWER", answer: val });
+        document.getElementById("answerInputZone").style.display = "none";
+        document.getElementById("answerSentZone").style.display = "block";
+      }
+    });
+
+    // Boutons de vote
+    function renderVoteButtons(playersList) {
+      const container = document.getElementById("voteButtonsList");
+      container.innerHTML = "";
+      playersList.forEach(p => {
+        if (p.id === myId) return; // On ne vote pas pour soi-même
+        const btn = document.createElement("button");
+        btn.className = "vote-btn" + (selectedVoteTarget === p.id ? " selected" : "");
+        btn.innerHTML = `<span>${escapeHtml(p.name)}</span><span>${selectedVoteTarget === p.id ? "🎯 Choisi" : "Voter"}</span>`;
+        btn.addEventListener("click", () => {
+          selectedVoteTarget = p.id;
+          document.getElementById("btnConfirmVote").disabled = false;
+          renderVoteButtons(playersList);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    document.getElementById("btnConfirmVote").addEventListener("click", () => {
+      if (!selectedVoteTarget) return;
+      if (isHost) {
+        gameState.votes[myId] = selectedVoteTarget;
+        checkAllVotesIn();
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: "SUBMIT_VOTE", targetId: selectedVoteTarget });
+        document.getElementById("voteArea").style.display = "none";
+        document.getElementById("voteSentZone").style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>
