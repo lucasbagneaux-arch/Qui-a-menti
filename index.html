@@ -45,20 +45,93 @@
     }
 
     .app {
+      position: relative;
       width: 100%;
       max-width: 470px;
-      background: rgba(17, 24, 39, 0.88);
+      background: rgba(17, 24, 39, 0.9);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 28px;
-      padding: 24px 20px;
+      padding: 22px 20px 24px;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .top-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+    }
+
+    .top-bar.active {
+      display: flex;
+    }
+
+    .room-chip {
+      font-weight: 800;
+      color: #c7d2fe;
+      letter-spacing: 0.12em;
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .five-min-clock {
+      font-weight: 700;
+      color: #d1d5db;
+      background: var(--surface-2);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+    }
+
+    .roulette-fab {
+      position: relative;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.22));
+      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s, box-shadow 0.2s;
+    }
+
+    .roulette-fab:active {
+      transform: scale(0.95);
+    }
+
+    .roulette-badge {
+      background: var(--gold);
+      color: #1f1300;
+      font-size: 0.72rem;
+      font-weight: 900;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .badge {
@@ -270,7 +343,8 @@
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
     .crown {
@@ -280,6 +354,15 @@
       border-radius: 8px;
       font-size: 0.74rem;
       font-weight: 700;
+    }
+
+    .shield-tag {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--reglo);
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 0.7rem;
+      font-weight: 800;
     }
 
     .status-pill {
@@ -412,7 +495,7 @@
       box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25);
     }
 
-    .sabotage-btn.selected {
+    .choice-btn.selected {
       border-color: var(--gold);
       background: rgba(245, 158, 11, 0.16);
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
@@ -449,6 +532,47 @@
       margin-bottom: 14px;
     }
 
+    .roulette-panel {
+      display: none;
+      background: linear-gradient(160deg, rgba(30, 41, 59, 0.98), rgba(9, 13, 22, 0.98));
+      border: 1.5px solid rgba(245, 158, 11, 0.6);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .roulette-panel.active {
+      display: block;
+    }
+
+    .wheel-readout {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+      min-height: 58px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .wheel-title {
+      font-weight: 900;
+      font-size: 1.02rem;
+      color: #fde68a;
+    }
+
+    .wheel-odds {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
     .error-msg {
       background: rgba(244, 63, 94, 0.15);
       border: 1px solid var(--imposteur);
@@ -470,13 +594,47 @@
 </head>
 <body>
   <div class="app">
+    <!-- Bandeau visible par tous dès qu'on est dans une partie -->
+    <div class="top-bar" id="topBar">
+      <span>🔑 Code : <span class="room-chip" id="persistentRoomCode">----</span></span>
+      <div class="top-right-group">
+        <span class="five-min-clock" id="fiveMinClock" title="Prochain tour gratuit dans...">⏳ 05:00</span>
+        <button class="roulette-fab" id="btnOpenRoulette" type="button" title="Roulette (jusqu'à 200%)">
+          🎡 <span class="roulette-badge" id="freeSpinsBadge">0</span>
+        </button>
+      </div>
+    </div>
+
     <div class="header">
       <div class="badge">✨ Édition Famille • Objectif 15 Pts</div>
       <h1>Qui a menti ?</h1>
-      <p class="subtitle">Premier à 15 points gagne ! Bluffs, votes et coups bas entre joueurs.</p>
+      <p class="subtitle">Premier à 15 points gagne ! Roulette 🎡 toutes les 5 min (ou 3 pts) jusqu'à 200 %.</p>
     </div>
 
     <div class="error-msg" id="errorBox"></div>
+
+    <!-- Panneau Roulette 200% -->
+    <div class="roulette-panel" id="roulettePanel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.08em; color:#fcd34d; font-weight:800;">
+          🎡 Roulette Chance &amp; Pouvoirs (200%)
+        </span>
+        <button id="btnCloseRoulette" type="button" style="background:none; border:none; color:var(--muted); font-weight:800; cursor:pointer; font-size:0.9rem;">✕</button>
+      </div>
+
+      <div style="font-size:0.84rem; color:var(--muted); margin-top:6px;" id="rouletteStatusText"></div>
+
+      <div class="wheel-readout">
+        <div class="wheel-title" id="wheelOutcomeTitle">Prêt à tourner</div>
+        <div class="wheel-odds" id="wheelOutcomeOdds">Tours gratuits accumulés toutes les 5 min • Tour payant : -3 pts</div>
+      </div>
+
+      <div id="wheelExtraChoice" style="display:none; margin-bottom:10px;">
+        <div class="answers-grid" id="wheelTargetList"></div>
+      </div>
+
+      <button class="btn btn-gold" id="btnSpinWheel" type="button">🎰 Lancer la roulette</button>
+    </div>
 
     <!-- ÉCRAN 1 : ACCUEIL -->
     <div class="screen active" id="screenHome">
@@ -500,7 +658,7 @@
     <!-- ÉCRAN 2 : SALON D'ATTENTE -->
     <div class="screen" id="screenLobby">
       <div class="room-code-box">
-        <div class="label">Code à entrer sur les autres téléphones</div>
+        <div class="label">Code visible par tous les joueurs</div>
         <div class="code" id="displayRoomCode">----</div>
       </div>
 
@@ -604,7 +762,7 @@
       </div>
     </div>
 
-    <!-- ÉCRAN 5 : RÉSULTATS, COUP BAS & SCORES -->
+    <!-- ÉCRAN 5 : RÉSULTATS & SCORES -->
     <div class="screen" id="screenResults">
       <div class="winner-banner" id="winnerBanner" style="display:none;">
         <div style="font-size:0.78rem; color:#fde68a; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;">
@@ -620,22 +778,6 @@
         </div>
         <div style="font-size:1.85rem; font-weight:900; color:var(--imposteur); margin:6px 0;" id="revealImpostorName">---</div>
         <div style="font-size:0.88rem; color:var(--text); line-height:1.4;" id="revealOutcomeText"></div>
-        <div id="revealSabotageSummary" style="font-size:0.84rem; color:#fcd34d; margin-top:8px; font-weight:700;"></div>
-      </div>
-
-      <!-- Pouvoir spécial : retirer 2 points à un joueur après la manche -->
-      <div class="reveal-box" id="sabotageBox" style="display:none; border-color: rgba(245, 158, 11, 0.45);">
-        <div style="font-size:0.82rem; color:#fcd34d; font-weight:800; margin-bottom:4px;">
-          ⚡ Pouvoir Coup Bas (-2 points)
-        </div>
-        <div style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;">
-          Tu as brillé sur cette manche ! Choisis un joueur à qui retirer 2 points (ou passe ton tour).
-        </div>
-        <div class="answers-grid" id="sabotageTargetsList"></div>
-        <div style="display:flex; gap:8px; margin-top:10px;">
-          <button class="btn btn-gold" id="btnApplySabotage" disabled style="padding:12px; font-size:0.9rem;">Retirer 2 pts</button>
-          <button class="btn btn-secondary" id="btnSkipSabotage" style="padding:12px; font-size:0.9rem; width:auto;">Passer</button>
-        </div>
       </div>
 
       <div class="reveal-box">
@@ -657,13 +799,29 @@
       </div>
     </div>
 
-    <div class="footer-note">100 % familial • 3 joueurs min • Objectif 15 pts &amp; coups bas</div>
+    <div class="footer-note">100 % familial • 3 joueurs min • Scores négatifs actifs</div>
   </div>
 
   <script>
     const MIN_PLAYERS = 3;
     const MAX_PLAYERS = 10;
     const WIN_SCORE = 15;
+    const SPIN_COST_POINTS = 3;
+    const FIVE_MIN_SECONDS = 300;
+
+    // Roue jusqu'à 200% (somme des poids = 200)
+    const WHEEL_200_ITEMS = [
+      { id: "plus_1", label: "+1 point", oddsText: "60% sur roue 200%", weight: 60 },
+      { id: "nothing", label: "Rien du tout (0 pt)", oddsText: "45% sur roue 200%", weight: 45 },
+      { id: "shield", label: "Bouclier anti-coup bas", oddsText: "25% sur roue 200%", weight: 25 },
+      { id: "plus_2", label: "+2 points", oddsText: "20% sur roue 200%", weight: 20 },
+      { id: "minus_2_target", label: "Coup bas (-2 pts à un joueur)", oddsText: "15% sur roue 200%", weight: 15 },
+      { id: "free_spin", label: "+1 tour gratuit", oddsText: "13% sur roue 200%", weight: 13 },
+      { id: "force_impostor", label: "⚡ Rendre quelqu'un Imposteur (prochaine manche)", oddsText: "8% sur roue 200% (Rare)", weight: 8 },
+      { id: "choose_role", label: "🎭 Choisir son rôle (prochaine manche)", oddsText: "6% sur roue 200% (Ultra-rare)", weight: 6 },
+      { id: "minus_4_target", label: "💥 Gros coup bas (-4 pts à un joueur)", oddsText: "5% sur roue 200% (Ultra-rare)", weight: 5 },
+      { id: "jackpot_5", label: "💎 Jackpot +5 points", oddsText: "3% sur roue 200% (Ultra-rare)", weight: 3 }
+    ];
 
     // =========================================================
     // 1. GÉNÉRATEUR IA FAMILIAL INFINI
@@ -796,6 +954,16 @@
       return Math.floor(Math.random() * maxExclusive);
     }
 
+    function roll200Wheel() {
+      const totalWeight = WHEEL_200_ITEMS.reduce((acc, item) => acc + item.weight, 0);
+      let r = secureRandomInt(totalWeight);
+      for (const item of WHEEL_200_ITEMS) {
+        if (r < item.weight) return item;
+        r -= item.weight;
+      }
+      return WHEEL_200_ITEMS[0];
+    }
+
     function generateFamilyQuestionPair() {
       for (let attempt = 0; attempt < 80; attempt++) {
         let pair;
@@ -820,9 +988,9 @@
     }
 
     // =========================================================
-    // 2. GESTION MULTI-TÉLÉPHONES (PEERJS) & TIRAGE ALÉATOIRE
+    // 2. ÉTAT MULTI-TÉLÉPHONES (PEERJS) & TIRAGE ALÉATOIRE
     // =========================================================
-    const PEER_PREFIX = "QUIAMENTI-FAM-V5-";
+    const PEER_PREFIX = "QUIAMENTI-FAM-V7-";
     let peer = null;
     let isHost = false;
     let roomCode = "";
@@ -833,38 +1001,32 @@
 
     let recentImpostorIds = [];
 
-    function pickRandomImpostorId(players) {
-      if (players.length === 0) return null;
-      if (players.length === 1) return players[0].id;
-      const lastId = recentImpostorIds[recentImpostorIds.length - 1];
-      let pool = players.filter(p => p.id !== lastId);
-      if (pool.length === 0) pool = players;
-      const chosen = pool[secureRandomInt(pool.length)];
-      recentImpostorIds.push(chosen.id);
-      if (recentImpostorIds.length > Math.max(2, players.length)) {
-        recentImpostorIds.shift();
-      }
-      return chosen.id;
-    }
+    // Effets préparés pour la prochaine manche (côté hôte)
+    let forcedNextImpostorId = null;
+    let roleChoiceHolderId = null;
+    let chosenRoleForNextRound = null; // { playerId, role: 'imposteur' | 'reglo' }
+
+    // Accumulation locale de tours gratuits toutes les 5 minutes
+    let myFreeSpins = 0;
+    let fiveMinSecondsLeft = FIVE_MIN_SECONDS;
+    let fiveMinInterval = null;
 
     let gameState = {
       phase: "lobby",
       round: 0,
-      players: [],
+      players: [], // { id, name, score, isHost, shield }
       impostorId: null,
       regloQuestion: "",
       impostorQuestion: "",
       answers: {},
       votes: {},
-      sabotageHolderId: null,
-      sabotageUsed: false,
-      sabotageText: "",
       lastOutcome: "",
       winnerId: null
     };
 
     let selectedVoteTarget = null;
-    let selectedSabotageTarget = null;
+    let selectedWheelChoice = null;
+    let pendingWheelAction = null; // { usedFreeSpin, reward, mode }
     let isScreenMasked = false;
     let debateInterval = null;
 
@@ -902,9 +1064,296 @@
       return contenders.length > 0 ? contenders[0].id : null;
     }
 
+    function updateTopBar() {
+      const strip = document.getElementById("topBar");
+      const inRoom = Boolean(myId && roomCode);
+      strip.classList.toggle("active", inRoom);
+      if (!inRoom) return;
+
+      document.getElementById("persistentRoomCode").textContent = roomCode;
+      document.getElementById("freeSpinsBadge").textContent = String(myFreeSpins);
+
+      const m = String(Math.floor(fiveMinSecondsLeft / 60)).padStart(2, "0");
+      const s = String(fiveMinSecondsLeft % 60).padStart(2, "0");
+      document.getElementById("fiveMinClock").textContent = `⏳ ${m}:${s}`;
+    }
+
+    function startFiveMinSpinTimer() {
+      clearInterval(fiveMinInterval);
+      fiveMinSecondsLeft = FIVE_MIN_SECONDS;
+      updateTopBar();
+      fiveMinInterval = setInterval(() => {
+        fiveMinSecondsLeft--;
+        if (fiveMinSecondsLeft <= 0) {
+          myFreeSpins += 1;
+          fiveMinSecondsLeft = FIVE_MIN_SECONDS;
+          showError("🎡 +1 tour gratuit de roulette gagné (5 minutes écoulées) !");
+        }
+        updateTopBar();
+      }, 1000);
+    }
+
     // =========================================================
-    // 3. LOGIQUE CHEF DE PARTIE (HÔTE)
+    // 3. ROULETTE 200% (TOUR GRATUIT OU -3 PTS, SCORES NÉGATIFS)
     // =========================================================
+    function refreshRoulettePanelUI() {
+      const panel = document.getElementById("roulettePanel");
+      if (!panel.classList.contains("active")) return;
+
+      const statusEl = document.getElementById("rouletteStatusText");
+      const spinBtn = document.getElementById("btnSpinWheel");
+
+      if (pendingWheelAction) {
+        statusEl.textContent = "Choisis ta cible ou ton rôle pour valider l'effet :";
+        spinBtn.textContent = "✅ Valider l'effet";
+        spinBtn.disabled = !selectedWheelChoice;
+        return;
+      }
+
+      if (myFreeSpins > 0) {
+        statusEl.textContent = `Tu as ${myFreeSpins} tour(s) gratuit(s) disponible(s).`;
+        spinBtn.textContent = "🎰 Utiliser 1 tour gratuit";
+        spinBtn.disabled = false;
+      } else {
+        statusEl.textContent = `Aucun tour gratuit. Coût : ${SPIN_COST_POINTS} points (scores négatifs autorisés).`;
+        spinBtn.textContent = `💸 Payer ${SPIN_COST_POINTS} points pour tourner`;
+        spinBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("btnOpenRoulette").addEventListener("click", () => {
+      const panel = document.getElementById("roulettePanel");
+      const nextOpen = !panel.classList.contains("active");
+      panel.classList.toggle("active", nextOpen);
+      if (nextOpen) {
+        refreshRoulettePanelUI();
+      }
+    });
+
+    document.getElementById("btnCloseRoulette").addEventListener("click", () => {
+      document.getElementById("roulettePanel").classList.remove("active");
+    });
+
+    function renderWheelChoices(mode, playersList) {
+      const extraBox = document.getElementById("wheelExtraChoice");
+      const listEl = document.getElementById("wheelTargetList");
+      listEl.innerHTML = "";
+      extraBox.style.display = "block";
+
+      if (mode === "choose_role") {
+        const choices = [
+          { id: "reglo", label: "🟢 Devenir RÉGLO (prochaine manche)", tag: "Réglo" },
+          { id: "imposteur", label: "🔴 Devenir IMPOSTEUR (prochaine manche)", tag: "Imposteur" }
+        ];
+        choices.forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "vote-btn choice-btn" + (selectedWheelChoice === c.id ? " selected" : "");
+          btn.innerHTML = `<span>${escapeHtml(c.label)}</span><span>${selectedWheelChoice === c.id ? "✓" : c.tag}</span>`;
+          btn.addEventListener("click", () => {
+            selectedWheelChoice = c.id;
+            renderWheelChoices(mode, playersList);
+            refreshRoulettePanelUI();
+          });
+          listEl.appendChild(btn);
+        });
+        return;
+      }
+
+      // Cible autre joueur (coup bas -2, gros coup bas -4, ou rendre imposteur)
+      playersList.forEach(p => {
+        if (p.id === myId) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "vote-btn choice-btn" + (selectedWheelChoice === p.id ? " selected" : "");
+        const tag = mode === "force_impostor"
+          ? "Imposteur"
+          : (mode === "minus_4_target" ? "-4 pts" : "-2 pts");
+        btn.innerHTML = `<span>${escapeHtml(p.name)} (${p.score} pts)</span><span>${selectedWheelChoice === p.id ? "🎯" : tag}</span>`;
+        btn.addEventListener("click", () => {
+          selectedWheelChoice = p.id;
+          renderWheelChoices(mode, playersList);
+          refreshRoulettePanelUI();
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function executeHostWheelEffect(actorId, rewardId, targetOrRole) {
+      const actor = gameState.players.find(p => p.id === actorId);
+      if (!actor) return;
+
+      const applyPointDelta = (player, delta) => {
+        if (delta < 0 && player.shield) {
+          player.shield = false;
+          return `${player.name} a bloqué la perte de ${Math.abs(delta)} pt(s) grâce à son Bouclier !`;
+        }
+        player.score += delta;
+        return delta >= 0
+          ? `${player.name} gagne +${delta} pt(s)`
+          : `${player.name} perd ${Math.abs(delta)} pt(s) (score : ${player.score})`;
+      };
+
+      let summary = "";
+      if (rewardId === "plus_1") {
+        summary = applyPointDelta(actor, 1);
+      } else if (rewardId === "plus_2") {
+        summary = applyPointDelta(actor, 2);
+      } else if (rewardId === "jackpot_5") {
+        summary = applyPointDelta(actor, 5);
+      } else if (rewardId === "nothing") {
+        summary = `Rien du tout pour ${actor.name}.`;
+      } else if (rewardId === "shield") {
+        actor.shield = true;
+        summary = `${actor.name} équipe un Bouclier anti-coup bas !`;
+      } else if (rewardId === "free_spin") {
+        if (actorId === myId) {
+          myFreeSpins += 1;
+          updateTopBar();
+        } else if (guestConns[actorId] && guestConns[actorId].open) {
+          guestConns[actorId].send({ type: "GRANT_FREE_SPIN", count: 1 });
+        }
+        summary = `${actor.name} gagne +1 tour gratuit !`;
+      } else if (rewardId === "minus_2_target" || rewardId === "minus_4_target") {
+        const loss = rewardId === "minus_4_target" ? 4 : 2;
+        const target = gameState.players.find(p => p.id === targetOrRole && p.id !== actorId);
+        summary = target
+          ? applyPointDelta(target, -loss)
+          : `${actor.name} n'a pas ciblé de joueur.`;
+      } else if (rewardId === "force_impostor") {
+        const target = gameState.players.find(p => p.id === targetOrRole && p.id !== actorId);
+        if (target) {
+          forcedNextImpostorId = target.id;
+          summary = `⚡ ${target.name} sera Imposteur à la prochaine manche !`;
+        }
+      } else if (rewardId === "choose_role") {
+        if (targetOrRole === "imposteur" || targetOrRole === "reglo") {
+          chosenRoleForNextRound = { playerId: actorId, role: targetOrRole };
+          summary = `🎭 ${actor.name} a choisi son rôle pour la prochaine manche !`;
+        }
+      }
+
+      gameState.winnerId = computeWinnerId(gameState.players);
+      if (summary) showError("🎡 " + summary);
+      broadcastState();
+    }
+
+    document.getElementById("btnSpinWheel").addEventListener("click", () => {
+      const titleEl = document.getElementById("wheelOutcomeTitle");
+      const oddsEl = document.getElementById("wheelOutcomeOdds");
+      const extraBox = document.getElementById("wheelExtraChoice");
+
+      if (pendingWheelAction) {
+        if (!selectedWheelChoice) return;
+        const { reward, mode } = pendingWheelAction;
+        const choice = selectedWheelChoice;
+        pendingWheelAction = null;
+        selectedWheelChoice = null;
+        extraBox.style.display = "none";
+
+        if (isHost) {
+          executeHostWheelEffect(myId, reward.id, choice);
+        } else if (hostConn && hostConn.open) {
+          hostConn.send({ type: "WHEEL_EFFECT", rewardId: reward.id, targetOrRole: choice });
+        }
+        titleEl.textContent = "Effet appliqué !";
+        refreshRoulettePanelUI();
+        return;
+      }
+
+      let usedFreeSpin = false;
+      if (myFreeSpins > 0) {
+        myFreeSpins -= 1;
+        usedFreeSpin = true;
+        updateTopBar();
+      } else {
+        if (isHost) {
+          const me = gameState.players.find(p => p.id === myId);
+          if (me) {
+            me.score -= SPIN_COST_POINTS;
+            gameState.winnerId = computeWinnerId(gameState.players);
+            broadcastState();
+          }
+        } else if (hostConn && hostConn.open) {
+          hostConn.send({ type: "PAY_SPIN", cost: SPIN_COST_POINTS });
+        }
+      }
+
+      const spinBtn = document.getElementById("btnSpinWheel");
+      spinBtn.disabled = true;
+
+      let ticks = 0;
+      const anim = setInterval(() => {
+        const sample = WHEEL_200_ITEMS[secureRandomInt(WHEEL_200_ITEMS.length)];
+        titleEl.textContent = sample.label;
+        oddsEl.textContent = sample.oddsText;
+        ticks++;
+        if (ticks >= 14) {
+          clearInterval(anim);
+          const reward = roll200Wheel();
+          titleEl.textContent = reward.label;
+          oddsEl.textContent = reward.oddsText;
+
+          const needsTarget = ["minus_2_target", "minus_4_target", "force_impostor"].includes(reward.id);
+          const needsRole = reward.id === "choose_role";
+
+          if (needsTarget || needsRole) {
+            const mode = needsRole ? "choose_role" : reward.id;
+            pendingWheelAction = { usedFreeSpin, reward, mode };
+            selectedWheelChoice = null;
+            renderWheelChoices(mode, gameState.players);
+            refreshRoulettePanelUI();
+          } else {
+            if (isHost) {
+              executeHostWheelEffect(myId, reward.id, null);
+            } else if (hostConn && hostConn.open) {
+              hostConn.send({ type: "WHEEL_EFFECT", rewardId: reward.id, targetOrRole: null });
+            }
+            refreshRoulettePanelUI();
+          }
+        }
+      }, 85);
+    });
+
+    // =========================================================
+    // 4. LOGIQUE CHEF DE PARTIE (HÔTE)
+    // =========================================================
+    function pickRandomImpostorId(players) {
+      if (forcedNextImpostorId && players.some(p => p.id === forcedNextImpostorId)) {
+        const forced = forcedNextImpostorId;
+        forcedNextImpostorId = null;
+        recentImpostorIds.push(forced);
+        return forced;
+      }
+
+      if (chosenRoleForNextRound && players.some(p => p.id === chosenRoleForNextRound.playerId)) {
+        const { playerId, role } = chosenRoleForNextRound;
+        chosenRoleForNextRound = null;
+        if (role === "imposteur") {
+          recentImpostorIds.push(playerId);
+          return playerId;
+        }
+        const others = players.filter(p => p.id !== playerId);
+        if (others.length > 0) {
+          const chosen = others[secureRandomInt(others.length)];
+          recentImpostorIds.push(chosen.id);
+          return chosen.id;
+        }
+      }
+
+      if (players.length === 0) return null;
+      if (players.length === 1) return players[0].id;
+      const lastId = recentImpostorIds[recentImpostorIds.length - 1];
+      let pool = players.filter(p => p.id !== lastId);
+      if (pool.length === 0) pool = players;
+      const chosen = pool[secureRandomInt(pool.length)];
+      recentImpostorIds.push(chosen.id);
+      if (recentImpostorIds.length > Math.max(2, players.length)) {
+        recentImpostorIds.shift();
+      }
+      return chosen.id;
+    }
+
     document.getElementById("btnCreateRoom").addEventListener("click", () => {
       const name = document.getElementById("playerNameInput").value.trim();
       if (!name) return showError("Entre ton prénom avant de créer la partie !");
@@ -920,9 +1369,11 @@
 
       peer.on("open", (id) => {
         myId = id;
-        gameState.players = [{ id: myId, name: myName, score: 0, isHost: true }];
+        gameState.players = [{ id: myId, name: myName, score: 0, isHost: true, shield: false }];
         document.getElementById("displayRoomCode").textContent = roomCode;
         document.getElementById("hostControls").style.display = "block";
+        startFiveMinSpinTimer();
+        updateTopBar();
         showScreen("screenLobby");
         renderLobby();
       });
@@ -957,7 +1408,7 @@
         }
         guestConns[conn.peer] = conn;
         const cleanName = (data.name || "Joueur").slice(0, 16);
-        gameState.players.push({ id: conn.peer, name: cleanName, score: 0, isHost: false });
+        gameState.players.push({ id: conn.peer, name: cleanName, score: 0, isHost: false, shield: false });
         broadcastState();
       }
 
@@ -971,30 +1422,18 @@
         checkAllVotesIn();
       }
 
-      if (data.type === "SABOTAGE_ACTION" && gameState.phase === "results") {
-        applySabotageAction(conn.peer, data.targetId);
-      }
-    }
-
-    function applySabotageAction(actorId, targetId) {
-      if (actorId !== gameState.sabotageHolderId || gameState.sabotageUsed) return;
-      gameState.sabotageUsed = true;
-      const actor = gameState.players.find(p => p.id === actorId);
-      const target = gameState.players.find(p => p.id === targetId && p.id !== actorId);
-
-      if (actor && target) {
-        const prevScore = target.score;
-        target.score = Math.max(0, target.score - 2);
-        const lost = prevScore - target.score;
-        gameState.sabotageText = lost > 0
-          ? `⚡ ${actor.name} a retiré ${lost} pt${lost > 1 ? "s" : ""} à ${target.name} !`
-          : `⚡ ${actor.name} a tenté un coup bas sur ${target.name} (déjà à 0 pt).`;
-      } else {
-        gameState.sabotageText = actor ? `⚡ ${actor.name} a gardé son coup bas pour plus tard.` : "";
+      if (data.type === "PAY_SPIN") {
+        const p = gameState.players.find(pl => pl.id === conn.peer);
+        if (p) {
+          p.score -= (data.cost || SPIN_COST_POINTS);
+          gameState.winnerId = computeWinnerId(gameState.players);
+          broadcastState();
+        }
       }
 
-      gameState.winnerId = computeWinnerId(gameState.players);
-      broadcastState();
+      if (data.type === "WHEEL_EFFECT") {
+        executeHostWheelEffect(conn.peer, data.rewardId, data.targetOrRole);
+      }
     }
 
     function broadcastState() {
@@ -1022,9 +1461,6 @@
         answers: (gameState.phase === "vote" || gameState.phase === "results") ? gameState.answers : {},
         votesCount: Object.keys(gameState.votes).length,
         hasVoted: Boolean(gameState.votes[playerId]),
-        sabotageHolderId: gameState.sabotageHolderId,
-        sabotageUsed: gameState.sabotageUsed,
-        sabotageText: gameState.sabotageText,
         lastOutcome: gameState.lastOutcome,
         winnerId: gameState.winnerId
       };
@@ -1044,18 +1480,18 @@
       gameState.impostorQuestion = pair.imposteur;
       gameState.answers = {};
       gameState.votes = {};
-      gameState.sabotageHolderId = null;
-      gameState.sabotageUsed = false;
-      gameState.sabotageText = "";
       gameState.lastOutcome = "";
-      gameState.winnerId = null;
+      gameState.winnerId = computeWinnerId(gameState.players);
 
       broadcastState();
     }
 
     function resetGameScores() {
-      gameState.players.forEach(p => { p.score = 0; });
+      gameState.players.forEach(p => { p.score = 0; p.shield = false; });
       recentImpostorIds = [];
+      forcedNextImpostorId = null;
+      roleChoiceHolderId = null;
+      chosenRoleForNextRound = null;
       startNewRound();
     }
 
@@ -1091,17 +1527,11 @@
         const impostorCaught = topTargets.length === 1 && topTargets[0] === gameState.impostorId;
 
         if (impostorCaught) {
-          const rightVoters = gameState.players.filter(
-            p => p.id !== gameState.impostorId && gameState.votes[p.id] === gameState.impostorId
-          );
           gameState.players.forEach(p => {
             if (p.id !== gameState.impostorId) {
               p.score += (gameState.votes[p.id] === gameState.impostorId) ? 2 : 1;
             }
           });
-          gameState.sabotageHolderId = rightVoters.length > 0
-            ? rightVoters[secureRandomInt(rightVoters.length)].id
-            : null;
           gameState.lastOutcome = "🕵️ Démasqué ! Les Réglo ont grillé sa fausse piste.";
         } else {
           gameState.players.forEach(p => {
@@ -1109,12 +1539,9 @@
               p.score += 3;
             }
           });
-          gameState.sabotageHolderId = gameState.impostorId;
           gameState.lastOutcome = "🎭 Bluff parfait ! L'imposteur a fait croire qu'il avait la même question (+3 pts).";
         }
 
-        gameState.sabotageUsed = false;
-        gameState.sabotageText = "";
         gameState.winnerId = computeWinnerId(gameState.players);
         gameState.phase = "results";
       }
@@ -1122,7 +1549,7 @@
     }
 
     // =========================================================
-    // 4. LOGIQUE INVITÉ
+    // 5. LOGIQUE INVITÉ
     // =========================================================
     document.getElementById("btnJoinRoom").addEventListener("click", () => {
       const name = document.getElementById("playerNameInput").value.trim();
@@ -1147,6 +1574,8 @@
           hostConn.send({ type: "JOIN", name: myName });
           document.getElementById("displayRoomCode").textContent = roomCode;
           document.getElementById("guestWaitMsg").style.display = "block";
+          startFiveMinSpinTimer();
+          updateTopBar();
           showScreen("screenLobby");
         });
 
@@ -1155,6 +1584,10 @@
             showError(data.message);
             document.getElementById("btnJoinRoom").disabled = false;
             document.getElementById("btnJoinRoom").textContent = "Rejoindre la partie";
+          }
+          if (data.type === "GRANT_FREE_SPIN") {
+            myFreeSpins += (data.count || 1);
+            updateTopBar();
           }
           if (data.type === "STATE") {
             applyStateToUI(data.state);
@@ -1175,7 +1608,7 @@
     });
 
     // =========================================================
-    // 5. RENDU DES ÉCRANS, MASQUAGE TOTAL & MINUTEUR
+    // 6. RENDU DES ÉCRANS, MASQUAGE TOTAL & MINUTEUR
     // =========================================================
     let lastRenderedRound = 0;
     let lastRenderedPhase = "";
@@ -1221,6 +1654,8 @@
 
     function applyStateToUI(rawState) {
       const state = isHost ? buildSafeStateForPlayer(myId) : rawState;
+      updateTopBar();
+      refreshRoulettePanelUI();
 
       if (state.phase === "lobby") {
         clearInterval(debateInterval);
@@ -1237,7 +1672,6 @@
           lastRenderedRound = state.round;
           lastRenderedPhase = "round";
           selectedVoteTarget = null;
-          selectedSabotageTarget = null;
           setPrivacyMask(false);
           document.getElementById("myAnswerInput").value = "";
 
@@ -1293,18 +1727,8 @@
         const imp = state.players.find(p => p.id === state.impostorId);
         document.getElementById("revealImpostorName").textContent = imp ? imp.name : "Inconnu";
         document.getElementById("revealOutcomeText").textContent = state.lastOutcome;
-        document.getElementById("revealSabotageSummary").textContent = state.sabotageText || "";
         document.getElementById("revealRegloQ").textContent = state.regloQuestion;
         document.getElementById("revealImpostorQ").textContent = state.impostorQuestion;
-
-        const canSabotage = state.sabotageHolderId === myId && !state.sabotageUsed;
-        const sabBox = document.getElementById("sabotageBox");
-        if (canSabotage) {
-          sabBox.style.display = "block";
-          renderSabotageButtons(state.players);
-        } else {
-          sabBox.style.display = "none";
-        }
 
         const winner = state.winnerId ? state.players.find(p => p.id === state.winnerId) : null;
         const winBanner = document.getElementById("winnerBanner");
@@ -1324,8 +1748,11 @@
           const li = document.createElement("li");
           li.className = "player-item";
           li.innerHTML = `
-            <span class="player-name">${idx === 0 ? "🏆 " : ""}${escapeHtml(p.name)}</span>
-            <span style="font-weight:800; color:${p.score >= WIN_SCORE ? "var(--gold)" : "#a5b4fc"};">${p.score} / ${WIN_SCORE} pts</span>
+            <span class="player-name">
+              ${idx === 0 ? "🏆 " : ""}${escapeHtml(p.name)}
+              ${p.shield ? '<span class="shield-tag">🛡️ Bouclier</span>' : ""}
+            </span>
+            <span style="font-weight:800; color:${p.score >= WIN_SCORE ? "var(--gold)" : (p.score < 0 ? "var(--imposteur)" : "#a5b4fc")};">${p.score} / ${WIN_SCORE} pts</span>
           `;
           sb.appendChild(li);
         });
@@ -1439,41 +1866,6 @@
         document.getElementById("voteArea").style.display = "none";
         document.getElementById("voteSentZone").style.display = "block";
       }
-    });
-
-    function renderSabotageButtons(playersList) {
-      const container = document.getElementById("sabotageTargetsList");
-      container.innerHTML = "";
-      document.getElementById("btnApplySabotage").disabled = !selectedSabotageTarget;
-      playersList.forEach(p => {
-        if (p.id === myId) return;
-        const btn = document.createElement("button");
-        btn.className = "vote-btn sabotage-btn" + (selectedSabotageTarget === p.id ? " selected" : "");
-        btn.innerHTML = `<span>${escapeHtml(p.name)} (${p.score} pts)</span><span>${selectedSabotageTarget === p.id ? "⚡ Cible" : "-2 pts"}</span>`;
-        btn.addEventListener("click", () => {
-          selectedSabotageTarget = p.id;
-          document.getElementById("btnApplySabotage").disabled = false;
-          renderSabotageButtons(playersList);
-        });
-        container.appendChild(btn);
-      });
-    }
-
-    function sendSabotage(targetId) {
-      if (isHost) {
-        applySabotageAction(myId, targetId);
-      } else if (hostConn && hostConn.open) {
-        hostConn.send({ type: "SABOTAGE_ACTION", targetId });
-      }
-    }
-
-    document.getElementById("btnApplySabotage").addEventListener("click", () => {
-      if (!selectedSabotageTarget) return;
-      sendSabotage(selectedSabotageTarget);
-    });
-
-    document.getElementById("btnSkipSabotage").addEventListener("click", () => {
-      sendSabotage(null);
     });
   </script>
 </body>
