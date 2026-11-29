@@ -193,6 +193,12 @@
       box-shadow: 0 8px 22px rgba(244, 63, 94, 0.28);
     }
 
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #1f1300;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.25);
+    }
+
     .divider {
       display: flex;
       align-items: center;
@@ -406,6 +412,12 @@
       box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25);
     }
 
+    .sabotage-btn.selected {
+      border-color: var(--gold);
+      background: rgba(245, 158, 11, 0.16);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
     .timer-bar {
       display: flex;
       align-items: center;
@@ -426,6 +438,15 @@
       padding: 16px;
       margin-bottom: 12px;
       border: 1px solid var(--border);
+    }
+
+    .winner-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(99, 102, 241, 0.18));
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 14px;
     }
 
     .error-msg {
@@ -450,9 +471,9 @@
 <body>
   <div class="app">
     <div class="header">
-      <div class="badge">✨ Édition Famille • 3 Joueurs Min</div>
+      <div class="badge">✨ Édition Famille • Objectif 15 Pts</div>
       <h1>Qui a menti ?</h1>
-      <p class="subtitle">Même format de réponse, questions totalement différentes. Démasquez l'imposteur !</p>
+      <p class="subtitle">Premier à 15 points gagne ! Bluffs, votes et coups bas entre joueurs.</p>
     </div>
 
     <div class="error-msg" id="errorBox"></div>
@@ -501,7 +522,7 @@
     <!-- ÉCRAN 3 : ROULETTE DE RÔLE & QUESTION -->
     <div class="screen" id="screenRound">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span class="status-pill" id="roundCounterPill">Manche 1</span>
+        <span class="status-pill" id="roundCounterPill">Manche 1 • 15 pts</span>
         <button class="btn-secondary" id="btnTogglePrivacy" style="width:auto; padding:7px 13px; font-size:0.82rem; border-radius:11px; font-weight:700;">
           🙈 Masquer mon écran
         </button>
@@ -583,14 +604,38 @@
       </div>
     </div>
 
-    <!-- ÉCRAN 5 : RÉSULTATS & SCORES -->
+    <!-- ÉCRAN 5 : RÉSULTATS, COUP BAS & SCORES -->
     <div class="screen" id="screenResults">
+      <div class="winner-banner" id="winnerBanner" style="display:none;">
+        <div style="font-size:0.78rem; color:#fde68a; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;">
+          👑 Victoire (15 points atteints)
+        </div>
+        <div style="font-size:1.6rem; font-weight:900; color:#ffffff; margin:4px 0;" id="winnerNameText">---</div>
+        <div style="font-size:0.85rem; color:#e5e7eb;" id="winnerSubtitleText"></div>
+      </div>
+
       <div class="reveal-box" style="text-align:center; border-color: rgba(244, 63, 94, 0.35);">
         <div style="font-size:0.76rem; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:0.06em;">
           L'imposteur de la manche était
         </div>
         <div style="font-size:1.85rem; font-weight:900; color:var(--imposteur); margin:6px 0;" id="revealImpostorName">---</div>
         <div style="font-size:0.88rem; color:var(--text); line-height:1.4;" id="revealOutcomeText"></div>
+        <div id="revealSabotageSummary" style="font-size:0.84rem; color:#fcd34d; margin-top:8px; font-weight:700;"></div>
+      </div>
+
+      <!-- Pouvoir spécial : retirer 2 points à un joueur après la manche -->
+      <div class="reveal-box" id="sabotageBox" style="display:none; border-color: rgba(245, 158, 11, 0.45);">
+        <div style="font-size:0.82rem; color:#fcd34d; font-weight:800; margin-bottom:4px;">
+          ⚡ Pouvoir Coup Bas (-2 points)
+        </div>
+        <div style="font-size:0.83rem; color:var(--muted); margin-bottom:10px;">
+          Tu as brillé sur cette manche ! Choisis un joueur à qui retirer 2 points (ou passe ton tour).
+        </div>
+        <div class="answers-grid" id="sabotageTargetsList"></div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn btn-gold" id="btnApplySabotage" disabled style="padding:12px; font-size:0.9rem;">Retirer 2 pts</button>
+          <button class="btn btn-secondary" id="btnSkipSabotage" style="padding:12px; font-size:0.9rem; width:auto;">Passer</button>
+        </div>
       </div>
 
       <div class="reveal-box">
@@ -600,23 +645,25 @@
         <div style="font-size:0.94rem; margin-top:3px; font-weight:600;" id="revealImpostorQ"></div>
       </div>
 
-      <div style="font-weight:800; font-size:0.92rem; margin-bottom:6px;">🏆 Classement général</div>
+      <div style="font-weight:800; font-size:0.92rem; margin-bottom:6px;">🏆 Classement (Objectif : 15 pts)</div>
       <ul class="player-list" id="scoreBoardList"></ul>
 
       <div id="hostNextControls" style="display:none;">
         <button class="btn btn-primary" id="btnNextRound">Manche suivante (nouvelle question IA)</button>
+        <button class="btn btn-secondary" id="btnResetGame" style="display:none; margin-top:8px;">Nouvelle partie de zéro (0 pt)</button>
       </div>
       <div id="guestNextWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.86rem; padding:8px;">
         Le chef de partie peut lancer la manche suivante quand vous êtes prêts !
       </div>
     </div>
 
-    <div class="footer-note">100 % familial • 3 joueurs minimum • Tirage vraiment aléatoire</div>
+    <div class="footer-note">100 % familial • 3 joueurs min • Objectif 15 pts &amp; coups bas</div>
   </div>
 
   <script>
     const MIN_PLAYERS = 3;
     const MAX_PLAYERS = 10;
+    const WIN_SCORE = 15;
 
     // =========================================================
     // 1. GÉNÉRATEUR IA FAMILIAL INFINI
@@ -733,7 +780,6 @@
 
     const usedQuestions = new Set();
 
-    // Entier aléatoire uniforme de 0 à maxExclusive - 1
     function secureRandomInt(maxExclusive) {
       if (maxExclusive <= 1) return 0;
       if (window.crypto && window.crypto.getRandomValues) {
@@ -776,7 +822,7 @@
     // =========================================================
     // 2. GESTION MULTI-TÉLÉPHONES (PEERJS) & TIRAGE ALÉATOIRE
     // =========================================================
-    const PEER_PREFIX = "QUIAMENTI-FAM-V4-";
+    const PEER_PREFIX = "QUIAMENTI-FAM-V5-";
     let peer = null;
     let isHost = false;
     let roomCode = "";
@@ -785,22 +831,15 @@
     let hostConn = null;
     const guestConns = {};
 
-    // Historique récent des imposteurs pour éviter qu'une même personne ne soit choisie 2 fois de suite,
-    // tout en restant imprévisible (pas de boucle fixe A -> B -> C).
     let recentImpostorIds = [];
 
     function pickRandomImpostorId(players) {
       if (players.length === 0) return null;
       if (players.length === 1) return players[0].id;
-
-      // Évite le joueur qui vient d'être imposteur à la manche juste avant
       const lastId = recentImpostorIds[recentImpostorIds.length - 1];
       let pool = players.filter(p => p.id !== lastId);
       if (pool.length === 0) pool = players;
-
-      // Avec 3+ joueurs, si quelqu'un a déjà été imposteur 2 fois sur les 2 dernières manches, on réduit son poids
       const chosen = pool[secureRandomInt(pool.length)];
-
       recentImpostorIds.push(chosen.id);
       if (recentImpostorIds.length > Math.max(2, players.length)) {
         recentImpostorIds.shift();
@@ -817,10 +856,15 @@
       impostorQuestion: "",
       answers: {},
       votes: {},
-      lastOutcome: ""
+      sabotageHolderId: null,
+      sabotageUsed: false,
+      sabotageText: "",
+      lastOutcome: "",
+      winnerId: null
     };
 
     let selectedVoteTarget = null;
+    let selectedSabotageTarget = null;
     let isScreenMasked = false;
     let debateInterval = null;
 
@@ -849,6 +893,13 @@
       const div = document.createElement("div");
       div.textContent = str;
       return div.innerHTML;
+    }
+
+    function computeWinnerId(players) {
+      const contenders = players
+        .filter(p => p.score >= WIN_SCORE)
+        .sort((a, b) => b.score - a.score);
+      return contenders.length > 0 ? contenders[0].id : null;
     }
 
     // =========================================================
@@ -919,6 +970,31 @@
         gameState.votes[conn.peer] = data.targetId;
         checkAllVotesIn();
       }
+
+      if (data.type === "SABOTAGE_ACTION" && gameState.phase === "results") {
+        applySabotageAction(conn.peer, data.targetId);
+      }
+    }
+
+    function applySabotageAction(actorId, targetId) {
+      if (actorId !== gameState.sabotageHolderId || gameState.sabotageUsed) return;
+      gameState.sabotageUsed = true;
+      const actor = gameState.players.find(p => p.id === actorId);
+      const target = gameState.players.find(p => p.id === targetId && p.id !== actorId);
+
+      if (actor && target) {
+        const prevScore = target.score;
+        target.score = Math.max(0, target.score - 2);
+        const lost = prevScore - target.score;
+        gameState.sabotageText = lost > 0
+          ? `⚡ ${actor.name} a retiré ${lost} pt${lost > 1 ? "s" : ""} à ${target.name} !`
+          : `⚡ ${actor.name} a tenté un coup bas sur ${target.name} (déjà à 0 pt).`;
+      } else {
+        gameState.sabotageText = actor ? `⚡ ${actor.name} a gardé son coup bas pour plus tard.` : "";
+      }
+
+      gameState.winnerId = computeWinnerId(gameState.players);
+      broadcastState();
     }
 
     function broadcastState() {
@@ -946,7 +1022,11 @@
         answers: (gameState.phase === "vote" || gameState.phase === "results") ? gameState.answers : {},
         votesCount: Object.keys(gameState.votes).length,
         hasVoted: Boolean(gameState.votes[playerId]),
-        lastOutcome: gameState.lastOutcome
+        sabotageHolderId: gameState.sabotageHolderId,
+        sabotageUsed: gameState.sabotageUsed,
+        sabotageText: gameState.sabotageText,
+        lastOutcome: gameState.lastOutcome,
+        winnerId: gameState.winnerId
       };
     }
 
@@ -964,13 +1044,24 @@
       gameState.impostorQuestion = pair.imposteur;
       gameState.answers = {};
       gameState.votes = {};
+      gameState.sabotageHolderId = null;
+      gameState.sabotageUsed = false;
+      gameState.sabotageText = "";
       gameState.lastOutcome = "";
+      gameState.winnerId = null;
 
       broadcastState();
     }
 
+    function resetGameScores() {
+      gameState.players.forEach(p => { p.score = 0; });
+      recentImpostorIds = [];
+      startNewRound();
+    }
+
     document.getElementById("btnStartGame").addEventListener("click", startNewRound);
     document.getElementById("btnNextRound").addEventListener("click", startNewRound);
+    document.getElementById("btnResetGame").addEventListener("click", resetGameScores);
 
     function checkAllAnswersIn() {
       if (Object.keys(gameState.answers).length >= gameState.players.length) {
@@ -999,22 +1090,32 @@
 
         const impostorCaught = topTargets.length === 1 && topTargets[0] === gameState.impostorId;
 
-        gameState.players.forEach(p => {
-          if (impostorCaught) {
+        if (impostorCaught) {
+          const rightVoters = gameState.players.filter(
+            p => p.id !== gameState.impostorId && gameState.votes[p.id] === gameState.impostorId
+          );
+          gameState.players.forEach(p => {
             if (p.id !== gameState.impostorId) {
               p.score += (gameState.votes[p.id] === gameState.impostorId) ? 2 : 1;
             }
-          } else {
+          });
+          gameState.sabotageHolderId = rightVoters.length > 0
+            ? rightVoters[secureRandomInt(rightVoters.length)].id
+            : null;
+          gameState.lastOutcome = "🕵️ Démasqué ! Les Réglo ont grillé sa fausse piste.";
+        } else {
+          gameState.players.forEach(p => {
             if (p.id === gameState.impostorId) {
               p.score += 3;
             }
-          }
-        });
+          });
+          gameState.sabotageHolderId = gameState.impostorId;
+          gameState.lastOutcome = "🎭 Bluff parfait ! L'imposteur a fait croire qu'il avait la même question (+3 pts).";
+        }
 
-        gameState.lastOutcome = impostorCaught
-          ? "🕵️ Démasqué ! Les Réglo ont grillé sa fausse piste."
-          : "🎭 Bluff parfait ! L'imposteur a fait croire qu'il avait la même question (+3 pts).";
-
+        gameState.sabotageUsed = false;
+        gameState.sabotageText = "";
+        gameState.winnerId = computeWinnerId(gameState.players);
         gameState.phase = "results";
       }
       broadcastState();
@@ -1130,12 +1231,13 @@
       if (state.phase === "round") {
         clearInterval(debateInterval);
         showScreen("screenRound");
-        document.getElementById("roundCounterPill").textContent = `Manche ${state.round} • IA Infinie`;
+        document.getElementById("roundCounterPill").textContent = `Manche ${state.round} • ${WIN_SCORE} pts`;
 
         if (lastRenderedRound !== state.round || lastRenderedPhase !== "round") {
           lastRenderedRound = state.round;
           lastRenderedPhase = "round";
           selectedVoteTarget = null;
+          selectedSabotageTarget = null;
           setPrivacyMask(false);
           document.getElementById("myAnswerInput").value = "";
 
@@ -1191,8 +1293,29 @@
         const imp = state.players.find(p => p.id === state.impostorId);
         document.getElementById("revealImpostorName").textContent = imp ? imp.name : "Inconnu";
         document.getElementById("revealOutcomeText").textContent = state.lastOutcome;
+        document.getElementById("revealSabotageSummary").textContent = state.sabotageText || "";
         document.getElementById("revealRegloQ").textContent = state.regloQuestion;
         document.getElementById("revealImpostorQ").textContent = state.impostorQuestion;
+
+        const canSabotage = state.sabotageHolderId === myId && !state.sabotageUsed;
+        const sabBox = document.getElementById("sabotageBox");
+        if (canSabotage) {
+          sabBox.style.display = "block";
+          renderSabotageButtons(state.players);
+        } else {
+          sabBox.style.display = "none";
+        }
+
+        const winner = state.winnerId ? state.players.find(p => p.id === state.winnerId) : null;
+        const winBanner = document.getElementById("winnerBanner");
+        if (winner) {
+          winBanner.style.display = "block";
+          document.getElementById("winnerNameText").textContent = winner.name;
+          document.getElementById("winnerSubtitleText").textContent =
+            `${winner.score} points — La course aux ${WIN_SCORE} points est remportée !`;
+        } else {
+          winBanner.style.display = "none";
+        }
 
         const sorted = [...state.players].sort((a, b) => b.score - a.score);
         const sb = document.getElementById("scoreBoardList");
@@ -1202,12 +1325,13 @@
           li.className = "player-item";
           li.innerHTML = `
             <span class="player-name">${idx === 0 ? "🏆 " : ""}${escapeHtml(p.name)}</span>
-            <span style="font-weight:800; color:#a5b4fc;">${p.score} pt${p.score > 1 ? "s" : ""}</span>
+            <span style="font-weight:800; color:${p.score >= WIN_SCORE ? "var(--gold)" : "#a5b4fc"};">${p.score} / ${WIN_SCORE} pts</span>
           `;
           sb.appendChild(li);
         });
 
         document.getElementById("hostNextControls").style.display = isHost ? "block" : "none";
+        document.getElementById("btnResetGame").style.display = (isHost && winner) ? "flex" : "none";
         document.getElementById("guestNextWaitMsg").style.display = isHost ? "none" : "block";
       }
     }
@@ -1315,6 +1439,41 @@
         document.getElementById("voteArea").style.display = "none";
         document.getElementById("voteSentZone").style.display = "block";
       }
+    });
+
+    function renderSabotageButtons(playersList) {
+      const container = document.getElementById("sabotageTargetsList");
+      container.innerHTML = "";
+      document.getElementById("btnApplySabotage").disabled = !selectedSabotageTarget;
+      playersList.forEach(p => {
+        if (p.id === myId) return;
+        const btn = document.createElement("button");
+        btn.className = "vote-btn sabotage-btn" + (selectedSabotageTarget === p.id ? " selected" : "");
+        btn.innerHTML = `<span>${escapeHtml(p.name)} (${p.score} pts)</span><span>${selectedSabotageTarget === p.id ? "⚡ Cible" : "-2 pts"}</span>`;
+        btn.addEventListener("click", () => {
+          selectedSabotageTarget = p.id;
+          document.getElementById("btnApplySabotage").disabled = false;
+          renderSabotageButtons(playersList);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function sendSabotage(targetId) {
+      if (isHost) {
+        applySabotageAction(myId, targetId);
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: "SABOTAGE_ACTION", targetId });
+      }
+    }
+
+    document.getElementById("btnApplySabotage").addEventListener("click", () => {
+      if (!selectedSabotageTarget) return;
+      sendSabotage(selectedSabotageTarget);
+    });
+
+    document.getElementById("btnSkipSabotage").addEventListener("click", () => {
+      sendSabotage(null);
     });
   </script>
 </body>
