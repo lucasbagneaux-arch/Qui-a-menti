@@ -7,46 +7,53 @@
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-light: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f9fafb;
+      --muted: #9ca3af;
       --primary: #6366f1;
-      --primary-hover: #4f46e5;
+      --primary-glow: rgba(99, 102, 241, 0.35);
       --reglo: #10b981;
+      --reglo-bg: rgba(16, 185, 129, 0.12);
       --imposteur: #f43f5e;
-      --warning: #f59e0b;
+      --imposteur-bg: rgba(244, 63, 94, 0.12);
+      --gold: #f59e0b;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: radial-gradient(circle at top, #1e1b4b, var(--bg) 65%);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(244, 63, 94, 0.12), transparent 45%),
+        var(--bg);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
     .app {
       width: 100%;
-      max-width: 460px;
-      background: rgba(30, 41, 59, 0.92);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
+      max-width: 470px;
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
       padding: 24px 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .header {
@@ -55,42 +62,48 @@
     }
 
     .badge {
-      display: inline-block;
-      background: rgba(99, 102, 241, 0.2);
-      color: #a5b4fc;
-      font-size: 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     h1 {
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 1.95rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     p.subtitle {
       color: var(--muted);
-      font-size: 0.92rem;
-      margin-top: 4px;
+      font-size: 0.88rem;
+      margin-top: 5px;
       line-height: 1.4;
     }
 
     .screen {
       display: none;
-      animation: fadeIn 0.25s ease;
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .screen.active {
       display: block;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -100,84 +113,84 @@
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
       margin-bottom: 6px;
       font-weight: 600;
+      letter-spacing: 0.01em;
     }
 
-    input, textarea {
+    input {
       width: 100%;
       background: var(--bg);
-      border: 1px solid var(--card-light);
+      border: 1px solid var(--surface-2);
       color: var(--text);
       border-radius: 14px;
       padding: 14px 16px;
       font-size: 1rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    input:focus, textarea:focus {
+    input:focus {
       border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
 
     input.code-input {
       text-transform: uppercase;
-      letter-spacing: 0.25em;
-      font-weight: 800;
+      letter-spacing: 0.28em;
+      font-weight: 900;
       text-align: center;
-      font-size: 1.3rem;
+      font-size: 1.35rem;
     }
 
     .btn {
       width: 100%;
-      padding: 15px;
+      padding: 15px 18px;
       border: none;
-      border-radius: 14px;
-      font-size: 1rem;
+      border-radius: 15px;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.1s, background 0.2s, opacity 0.2s;
+      transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
     }
 
     .btn:disabled {
-      opacity: 0.45;
+      opacity: 0.4;
       cursor: not-allowed;
-      transform: none;
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
       color: white;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
+      box-shadow: 0 8px 22px var(--primary-glow);
     }
 
     .btn-secondary {
-      background: var(--card-light);
+      background: var(--surface-2);
       color: var(--text);
-      margin-top: 10px;
+      border: 1px solid var(--border);
     }
 
     .btn-success {
-      background: var(--reglo);
-      color: #052e16;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.25);
     }
 
     .btn-danger {
-      background: var(--imposteur);
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
       color: white;
+      box-shadow: 0 8px 22px rgba(244, 63, 94, 0.28);
     }
 
     .divider {
@@ -185,14 +198,16 @@
       align-items: center;
       text-align: center;
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       margin: 18px 0;
     }
 
     .divider::before, .divider::after {
       content: '';
       flex: 1;
-      border-bottom: 1px solid var(--card-light);
+      border-bottom: 1px solid var(--surface-2);
     }
 
     .divider span {
@@ -200,26 +215,27 @@
     }
 
     .room-code-box {
-      background: var(--bg);
-      border: 2px dashed var(--primary);
-      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.12), rgba(9, 13, 22, 0.9));
+      border: 1.5px dashed rgba(129, 140, 248, 0.6);
+      border-radius: 18px;
       padding: 16px;
       text-align: center;
       margin-bottom: 16px;
     }
 
     .room-code-box .label {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.08em;
+      font-weight: 700;
     }
 
     .room-code-box .code {
-      font-size: 2.3rem;
+      font-size: 2.4rem;
       font-weight: 900;
-      letter-spacing: 0.22em;
-      color: #a5b4fc;
+      letter-spacing: 0.24em;
+      color: #c7d2fe;
       margin-top: 4px;
       user-select: all;
     }
@@ -230,18 +246,18 @@
       flex-direction: column;
       gap: 8px;
       margin: 12px 0 18px;
-      max-height: 240px;
+      max-height: 235px;
       overflow-y: auto;
     }
 
     .player-item {
       background: var(--bg);
-      padding: 11px 14px;
-      border-radius: 12px;
+      padding: 12px 15px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border: 1px solid rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
     }
 
     .player-name {
@@ -252,126 +268,164 @@
     }
 
     .crown {
-      font-size: 0.9rem;
-      background: rgba(245, 158, 11, 0.2);
-      color: var(--warning);
-      padding: 2px 8px;
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--gold);
+      padding: 3px 9px;
       border-radius: 8px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
+      font-weight: 700;
     }
 
-    /* Roulette Rôle */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: #d1d5db;
+      border: 1px solid var(--border);
+    }
+
     .roulette-box {
       background: var(--bg);
       border-radius: 20px;
-      padding: 36px 16px;
+      padding: 28px 16px;
       text-align: center;
-      border: 2px solid var(--card-light);
-      margin: 14px 0;
+      border: 1.5px solid var(--surface-2);
+      margin: 12px 0;
+      transition: all 0.25s ease;
+    }
+
+    .roulette-box.is-reglo {
+      background: linear-gradient(180deg, var(--reglo-bg), var(--bg));
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .roulette-box.is-imposteur {
+      background: linear-gradient(180deg, var(--imposteur-bg), var(--bg));
+      border-color: rgba(244, 63, 94, 0.45);
     }
 
     .roulette-text {
-      font-size: 2.1rem;
+      font-size: 2.15rem;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      transition: color 0.15s;
     }
 
     .role-reglo {
       color: var(--reglo);
-      text-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+      text-shadow: 0 0 25px rgba(16, 185, 129, 0.35);
     }
 
     .role-imposteur {
       color: var(--imposteur);
-      text-shadow: 0 0 24px rgba(244, 63, 94, 0.35);
+      text-shadow: 0 0 25px rgba(244, 63, 94, 0.35);
     }
 
     .question-card {
       background: var(--bg);
       border-radius: 18px;
       padding: 18px;
-      margin: 14px 0;
-      border: 1px solid var(--card-light);
-      position: relative;
+      margin: 12px 0 16px;
+      border: 1px solid var(--border);
     }
 
     .question-text {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 700;
-      line-height: 1.45;
-      margin-top: 8px;
+      line-height: 1.48;
+      margin-top: 6px;
+      color: #ffffff;
     }
 
-    .blurred {
-      filter: blur(8px);
-      user-select: none;
+    .privacy-shield {
+      display: none;
+      background: var(--bg);
+      border: 1.5px dashed var(--surface-2);
+      border-radius: 20px;
+      padding: 46px 20px;
+      text-align: center;
+      margin: 12px 0 16px;
     }
 
-    .status-pill {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.08);
-      color: var(--muted);
+    .privacy-shield.active {
+      display: block;
     }
 
     .answers-grid {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin: 14px 0;
+      gap: 9px;
+      margin: 12px 0;
     }
 
     .answer-card {
       background: var(--bg);
-      border: 1px solid var(--card-light);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 12px 15px;
     }
 
     .answer-author {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: #a5b4fc;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
 
     .answer-val {
       font-size: 1rem;
       font-weight: 600;
+      color: var(--text);
     }
 
     .vote-btn {
       width: 100%;
       text-align: left;
       background: var(--bg);
-      border: 1px solid var(--card-light);
+      border: 1px solid var(--surface-2);
       color: var(--text);
       padding: 14px 16px;
       border-radius: 14px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      transition: all 0.15s;
     }
 
     .vote-btn.selected {
       border-color: var(--imposteur);
-      background: rgba(244, 63, 94, 0.15);
+      background: rgba(244, 63, 94, 0.14);
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25);
+    }
+
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fcd34d;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
     }
 
     .reveal-box {
       background: var(--bg);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
-      margin-bottom: 14px;
-      border: 1px solid var(--card-light);
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
     }
 
     .error-msg {
@@ -387,18 +441,18 @@
 
     .footer-note {
       text-align: center;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      margin-top: 14px;
+      margin-top: 16px;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="header">
-      <div class="badge">Édition Famille • 2 à 10 joueurs</div>
+      <div class="badge">✨ Édition Famille • IA Infinie</div>
       <h1>Qui a menti ?</h1>
-      <p class="subtitle" id="headerSub">Chacun sur son téléphone. Un seul imposteur parmi les Réglo !</p>
+      <p class="subtitle">Même format de réponse, questions totalement différentes. Démasquez l'imposteur !</p>
     </div>
 
     <div class="error-msg" id="errorBox"></div>
@@ -415,203 +469,279 @@
       <div class="divider"><span>OU REJOINDRE</span></div>
 
       <div class="input-group">
-        <label for="roomCodeInput">Code de la partie (4 lettres)</label>
+        <label for="roomCodeInput">Code du salon (4 lettres)</label>
         <input type="text" id="roomCodeInput" class="code-input" maxlength="4" placeholder="ABCD" />
       </div>
 
-      <button class="btn btn-secondary" id="btnJoinRoom">Rejoindre le salon</button>
+      <button class="btn btn-secondary" id="btnJoinRoom">Rejoindre la partie</button>
     </div>
 
     <!-- ÉCRAN 2 : SALON D'ATTENTE -->
     <div class="screen" id="screenLobby">
       <div class="room-code-box">
-        <div class="label">Code à partager aux joueurs</div>
+        <div class="label">Code à entrer sur les autres téléphones</div>
         <div class="code" id="displayRoomCode">----</div>
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:700; font-size:0.95rem;">Joueurs connectés</span>
+        <span style="font-weight:700; font-size:0.92rem;">Joueurs prêts</span>
         <span class="status-pill" id="playerCountPill">1 / 10</span>
       </div>
 
       <ul class="player-list" id="lobbyPlayerList"></ul>
 
       <div id="hostControls" style="display:none;">
-        <button class="btn btn-success" id="btnStartGame" disabled>Lancer la partie (min. 2)</button>
+        <button class="btn btn-success" id="btnStartGame" disabled>En attente d'au moins 2 joueurs...</button>
       </div>
-      <div id="guestWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.9rem; padding:10px;">
-        En attente que le chef lance la manche...
+      <div id="guestWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.88rem; padding:10px;">
+        En attente que le chef de partie lance la manche...
       </div>
     </div>
 
     <!-- ÉCRAN 3 : ROULETTE DE RÔLE & QUESTION -->
     <div class="screen" id="screenRound">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span class="status-pill" id="roundCounterPill">Manche 1 • Illimité</span>
-        <button class="btn-secondary" id="btnTogglePrivacy" style="width:auto; margin:0; padding:6px 12px; font-size:0.8rem; border-radius:10px;">👁️ Masquer</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="status-pill" id="roundCounterPill">Manche 1</span>
+        <button class="btn-secondary" id="btnTogglePrivacy" style="width:auto; padding:7px 13px; font-size:0.82rem; border-radius:11px; font-weight:700;">
+          🙈 Masquer mon écran
+        </button>
       </div>
 
-      <div class="roulette-box" id="rouletteBox">
-        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;" id="rouletteHint">Attribution secrète en cours...</div>
-        <div class="roulette-text" id="rouletteText">RÉGLO</div>
-      </div>
-
-      <div id="questionArea" style="display:none;">
-        <div class="question-card">
-          <div style="font-size:0.78rem; color:var(--muted); font-weight:700; text-transform:uppercase;">Ta question secrète :</div>
-          <div class="question-text" id="myQuestionText"></div>
+      <div class="privacy-shield" id="privacyShield">
+        <div style="font-size:2rem; margin-bottom:8px;">🔒</div>
+        <div style="font-weight:800; font-size:1.05rem; color:var(--text);">Écran protégé</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;">
+          Ton rôle et ta question sont totalement cachés.<br>Appuie sur « Afficher » quand personne ne regarde.
         </div>
+      </div>
 
-        <div id="answerInputZone">
-          <div class="input-group">
-            <label for="myAnswerInput">Ta réponse (courte et naturelle)</label>
-            <input type="text" id="myAnswerInput" maxlength="80" placeholder="Écris ta réponse ici..." />
+      <div id="secretContainer">
+        <div class="roulette-box" id="rouletteBox">
+          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px; font-weight:600;" id="rouletteHint">
+            Attribution secrète...
           </div>
-          <button class="btn btn-primary" id="btnSubmitAnswer">Envoyer ma réponse</button>
+          <div class="roulette-text" id="rouletteText">RÉGLO</div>
         </div>
 
-        <div id="answerSentZone" style="display:none; text-align:center; padding:14px; background:var(--bg); border-radius:14px;">
-          <div style="font-weight:700; color:var(--reglo);">✅ Réponse envoyée !</div>
-          <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;" id="answersProgressText">En attente des autres joueurs...</div>
+        <div id="questionArea" style="display:none;">
+          <div class="question-card">
+            <div style="font-size:0.74rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">
+              Ta question secrète :
+            </div>
+            <div class="question-text" id="myQuestionText"></div>
+          </div>
+
+          <div id="answerInputZone">
+            <div class="input-group">
+              <label for="myAnswerInput">Ta réponse (courte et crédible)</label>
+              <input type="text" id="myAnswerInput" maxlength="80" placeholder="Écris ta réponse ici..." />
+            </div>
+            <button class="btn btn-primary" id="btnSubmitAnswer">Envoyer ma réponse</button>
+          </div>
+
+          <div id="answerSentZone" style="display:none; text-align:center; padding:15px; background:var(--bg); border-radius:15px; border:1px solid var(--border);">
+            <div style="font-weight:800; color:var(--reglo);">✅ Réponse envoyée !</div>
+            <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;" id="answersProgressText">
+              En attente des autres joueurs...
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- ÉCRAN 4 : DÉBAT & VOTE -->
     <div class="screen" id="screenVote">
-      <div class="question-card" style="border-color: var(--primary);">
-        <div style="font-size:0.75rem; color:#a5b4fc; font-weight:700; text-transform:uppercase;">Question officielle des Réglo :</div>
+      <div class="timer-bar">
+        <span>💬 Débat en famille</span>
+        <span id="debateTimerText">01:30</span>
+      </div>
+
+      <div class="question-card" style="border-color: rgba(99, 102, 241, 0.5);">
+        <div style="font-size:0.73rem; color:#a5b4fc; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">
+          La vraie question (des Réglo) :
+        </div>
         <div class="question-text" id="officialQuestionText"></div>
       </div>
 
-      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">
-        Comparez les réponses à voix haute, puis votez contre celui qui a eu une question différente !
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;">
+        L'imposteur avait une question sur un tout autre sujet ! Posez-lui des questions pour voir s'il arrive à justifier sa réponse.
       </p>
 
       <div class="answers-grid" id="allAnswersList"></div>
 
       <div id="voteArea">
-        <label style="margin-top:12px;">Qui est l'imposteur selon toi ?</label>
+        <label style="margin-top:14px;">Qui avait la mauvaise question selon toi ?</label>
         <div class="answers-grid" id="voteButtonsList"></div>
         <button class="btn btn-danger" id="btnConfirmVote" disabled style="margin-top:10px;">Confirmer mon vote</button>
       </div>
 
-      <div id="voteSentZone" style="display:none; text-align:center; padding:14px; background:var(--bg); border-radius:14px; margin-top:10px;">
-        <div style="font-weight:700; color:var(--warning);">🗳️ Vote enregistré !</div>
-        <div style="font-size:0.85rem; color:var(--muted); margin-top:4px;" id="votesProgressText">En attente des autres votes...</div>
+      <div id="voteSentZone" style="display:none; text-align:center; padding:14px; background:var(--bg); border-radius:14px; margin-top:10px; border:1px solid var(--border);">
+        <div style="font-weight:800; color:var(--gold);">🗳️ Vote enregistré !</div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:4px;" id="votesProgressText">
+          En attente des autres votes...
+        </div>
       </div>
     </div>
 
     <!-- ÉCRAN 5 : RÉSULTATS & SCORES -->
     <div class="screen" id="screenResults">
-      <div class="reveal-box" style="text-align:center;">
-        <div style="font-size:0.82rem; color:var(--muted); text-transform:uppercase;">L'imposteur de la manche était</div>
-        <div style="font-size:1.75rem; font-weight:900; color:var(--imposteur); margin:6px 0;" id="revealImpostorName">---</div>
-        <div style="font-size:0.88rem; color:var(--text);" id="revealOutcomeText"></div>
+      <div class="reveal-box" style="text-align:center; border-color: rgba(244, 63, 94, 0.35);">
+        <div style="font-size:0.76rem; color:var(--muted); text-transform:uppercase; font-weight:700; letter-spacing:0.06em;">
+          L'imposteur de la manche était
+        </div>
+        <div style="font-size:1.85rem; font-weight:900; color:var(--imposteur); margin:6px 0;" id="revealImpostorName">---</div>
+        <div style="font-size:0.88rem; color:var(--text); line-height:1.4;" id="revealOutcomeText"></div>
       </div>
 
       <div class="reveal-box">
-        <div style="font-size:0.78rem; color:var(--reglo); font-weight:700;">QUESTION DES RÉGLO :</div>
-        <div style="font-size:0.95rem; margin-bottom:10px;" id="revealRegloQ"></div>
-        <div style="font-size:0.78rem; color:var(--imposteur); font-weight:700;">QUESTION DE L'IMPOSTEUR :</div>
-        <div style="font-size:0.95rem;" id="revealImpostorQ"></div>
+        <div style="font-size:0.74rem; color:var(--reglo); font-weight:800; letter-spacing:0.04em;">QUESTION DES RÉGLO :</div>
+        <div style="font-size:0.94rem; margin:3px 0 12px; font-weight:600;" id="revealRegloQ"></div>
+        <div style="font-size:0.74rem; color:var(--imposteur); font-weight:800; letter-spacing:0.04em;">QUESTION DE L'IMPOSTEUR (SANS RAPPORT) :</div>
+        <div style="font-size:0.94rem; margin-top:3px; font-weight:600;" id="revealImpostorQ"></div>
       </div>
 
-      <div style="font-weight:700; font-size:0.95rem; margin-bottom:6px;">Classement général</div>
+      <div style="font-weight:800; font-size:0.92rem; margin-bottom:6px;">🏆 Classement général</div>
       <ul class="player-list" id="scoreBoardList"></ul>
 
       <div id="hostNextControls" style="display:none;">
         <button class="btn btn-primary" id="btnNextRound">Manche suivante (nouvelle question IA)</button>
       </div>
-      <div id="guestNextWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.88rem; padding:8px;">
-        Le chef peut lancer la manche suivante quand vous êtes prêts !
+      <div id="guestNextWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.86rem; padding:8px;">
+        Le chef de partie peut lancer la manche suivante quand vous êtes prêts !
       </div>
     </div>
 
-    <div class="footer-note">Questions 100 % adaptées à toute la famille</div>
+    <div class="footer-note">100 % familial • Générateur IA illimité pour jouer 1h+</div>
   </div>
 
   <script>
     // =========================================================
-    // 1. GÉNÉRATEUR IA FAMILIAL INFINI (ZÉRO SUJET GÊNANT)
+    // 1. GÉNÉRATEUR IA FAMILIAL INFINI (1 500+ COMBINAISONS SANS RAPPORT)
     // =========================================================
-    const BASE_PAIRS = [
-      { reglo: "Quel est ton plat préféré que tu pourrais manger toutes les semaines ?", imposteur: "Quel est le plat que tu cuisines le mieux ?" },
-      { reglo: "Quelle destination rêves-tu de visiter un jour ?", imposteur: "Où es-tu déjà parti en vacances et tu as adoré ?" },
-      { reglo: "Quel film ou dessin animé as-tu vu plusieurs fois sans te lasser ?", imposteur: "Quel film as-tu vu récemment ?" },
-      { reglo: "À quelle heure te lèves-tu généralement le dimanche ?", imposteur: "À quelle heure te lèves-tu en semaine ?" },
-      { reglo: "Quel animal aimerais-tu avoir à la maison ?", imposteur: "De quel animal as-tu un peu peur ?" },
-      { reglo: "Quelle est ta saison préférée de l'année ?", imposteur: "Quelle saison trouves-tu la plus fatigante ?" },
-      { reglo: "Quel super-pouvoir aimerais-tu posséder ?", imposteur: "Quel talent aimerais-tu apprendre rapidement ?" },
-      { reglo: "Quel parfum de glace choisis-tu toujours en premier ?", imposteur: "Quel parfum de glace tu n'aimes pas trop ?" },
-      { reglo: "Quel objet emportes-tu toujours quand tu sors de chez toi ?", imposteur: "Quel objet oublies-tu le plus souvent à la maison ?" },
-      { reglo: "Quel sport aimes-tu regarder à la télé ?", imposteur: "Quel sport aimais-tu faire à l'école ?" },
-      { reglo: "Quelle matière préférais-tu à l'école ?", imposteur: "Dans quelle matière avais-tu besoin d'aide à l'école ?" },
-      { reglo: "Quel est ton dessert favori au restaurant ?", imposteur: "Quel dessert sais-tu préparer maison ?" },
-      { reglo: "Quelle tâche ménagère te dérange le moins ?", imposteur: "Quelle tâche ménagère repousses-tu toujours ?" },
-      { reglo: "Quel jeu de société met toujours une bonne ambiance en famille ?", imposteur: "À quel jeu de cartes joues-tu le mieux ?" },
-      { reglo: "Quelle boisson commandes-tu le plus souvent au café ?", imposteur: "Quelle boisson bois-tu au petit-déjeuner ?" }
+    const CURATED_UNRELATED_PAIRS = [
+      { reglo: "Combien de paires de chaussures possèdes-tu environ ?", imposteur: "Combien de films as-tu vus au cinéma cette année ?" },
+      { reglo: "À quel âge as-tu appris à faire du vélo sans petites roues ?", imposteur: "Combien d'heures de sommeil te faut-il pour être en forme ?" },
+      { reglo: "Combien de fois par semaine manges-tu des pâtes ?", imposteur: "Combien d'applications ouvres-tu tous les jours sur ton téléphone ?" },
+      { reglo: "Combien de minutes mets-tu pour te préparer le matin ?", imposteur: "Combien de kilomètres peux-tu marcher sans être fatigué ?" },
+      { reglo: "Combien de cousins et cousines as-tu en tout ?", imposteur: "Combien de pays aimerais-tu visiter dans ta vie ?" },
+      { reglo: "À quelle heure dînes-tu en général ?", imposteur: "À quelle heure te couches-tu le samedi soir ?" },
+      { reglo: "Combien de coussins ou oreillers y a-t-il sur ton lit ?", imposteur: "Combien de langues étrangères aimerais-tu parler ?" },
+      { reglo: "Combien de tasses ou verres bois-tu par jour ?", imposteur: "Combien de fois es-tu allé chez le coiffeur cette année ?" },
+      { reglo: "Quel est l'ingrédient que tu mets partout quand tu cuisines ?", imposteur: "Quel aliment tu n'as jamais réussi à aimer depuis l'enfance ?" },
+      { reglo: "Quel plat commandes-tu presque toujours au restaurant ?", imposteur: "Quel plat prend beaucoup trop de temps à préparer ?" },
+      { reglo: "Quelle gourmandise caches-tu dans le placard ?", imposteur: "Quel fruit achètes-tu le plus souvent au marché ?" },
+      { reglo: "Quelle boisson te rafraîchit le plus en été ?", imposteur: "Quelle boisson te réchauffe le mieux en plein hiver ?" },
+      { reglo: "Quel fromage aimes-tu le plus ?", imposteur: "Quel légume mets-tu dans presque toutes tes soupes ou poêlées ?" },
+      { reglo: "Quel objet as-tu toujours dans ta poche ou ton sac ?", imposteur: "Quel objet as-tu déjà cassé par maladresse ?" },
+      { reglo: "Quel appareil électroménager est indispensable dans une maison ?", imposteur: "Quel objet traîne dans un tiroir et ne sert presque jamais ?" },
+      { reglo: "Quel cadeau d'anniversaire t'a le plus marqué ?", imposteur: "Quel objet emportes-tu en premier quand tu pars en week-end ?" },
+      { reglo: "Quel outil ou ustensile utilises-tu le plus dans la cuisine ?", imposteur: "Quel objet perds-tu au moins une fois par semaine chez toi ?" },
+      { reglo: "Dans quelle ville ou région rêverais-tu d'habiter ?", imposteur: "Où as-tu passé tes meilleures vacances d'enfance ?" },
+      { reglo: "Quel est ton endroit préféré pour te détendre le dimanche ?", imposteur: "Quel magasin ou endroit évites-tu le samedi après-midi ?" },
+      { reglo: "Quel pays aimerais-tu découvrir pour sa gastronomie ?", imposteur: "Quel monument célèbre aimerais-tu voir en vrai ?" },
+      { reglo: "Dans quelle pièce de la maison passes-tu le plus de temps ?", imposteur: "Quelle pièce de la maison est la plus longue à ranger ?" },
+      { reglo: "Quel animal te ferait craquer si tu pouvais l'adopter ?", imposteur: "Quel animal te semble le plus impressionnant dans un zoo ?" },
+      { reglo: "À quel animal ressembles-tu le matin avant d'être réveillé ?", imposteur: "Quel animal fait le bruit le plus drôle selon toi ?" },
+      { reglo: "Quel animal aimerais-tu observer dans la nature ?", imposteur: "De quel insecte ou petite bête te méfies-tu le plus ?" },
+      { reglo: "Quel film ou dessin animé connais-tu presque par cœur ?", imposteur: "Quel film t'a fait pleurer ou beaucoup ému ?" },
+      { reglo: "Quelle série ou émission télé regardes-tu pour te détendre ?", imposteur: "Quel dessin animé regardais-tu tout le temps étant petit ?" },
+      { reglo: "Quelle chanson met tout le monde de bonne humeur en voiture ?", imposteur: "Quel artiste ou groupe aimerais-tu voir en concert ?" },
+      { reglo: "Quel métier voulais-tu faire quand tu avais 8 ans ?", imposteur: "Quel métier te semble le plus difficile au quotidien ?" },
+      { reglo: "Quel sport ou activité aimes-tu pratiquer le week-end ?", imposteur: "Quel sport trouves-tu le plus spectaculaire aux Jeux Olympiques ?" },
+      { reglo: "Quelle tâche ménagère fais-tu en premier quand tu ranges ?", imposteur: "Quelle activité manuelle ou créative aimerais-tu tester ?" },
+      { reglo: "Quel jeu de société déclenche toujours des fous rires ?", imposteur: "À quel jeu jouais-tu dans la cour de récréation ?" },
+      { reglo: "Quelle couleur portes-tu le plus souvent ?", imposteur: "Quelle couleur choisirais-tu pour repeindre un salon ?" },
+      { reglo: "Quel est ton jour préféré de la semaine ?", imposteur: "Quel jour de la semaine passe toujours trop vite ?" },
+      { reglo: "Quelle est ta saison préférée pour partir en vacances ?", imposteur: "Quelle période de l'année préfères-tu pour les repas en famille ?" },
+      { reglo: "Quel super-pouvoir serait le plus pratique au quotidien ?", imposteur: "Quelle invention moderne est impossible à remplacer ?" }
     ];
 
-    // Moteur combinatoire pour générer une infinité de questions familiales cohérentes
-    const AI_TEMPLATES = [
+    const AI_GENERATOR_CATEGORIES = [
       {
-        themes: ["au petit-déjeuner", "pour le goûter", "un dimanche midi", "en pique-nique", "en hiver"],
-        reglo: (t) => `Qu'est-ce que tu aimes le plus manger ou boire ${t} ?`,
-        imposteur: (t) => `Qu'est-ce que tu évites absolument de prendre ${t} ?`
+        contexts: ["en ce moment", "dans toute ta vie", "sur une année", "en moyenne par mois", "chez toi"],
+        reglo: [
+          (c) => `Combien de paires de chaussures utilises-tu vraiment ${c} ?`,
+          (c) => `Combien de livres, magazines ou BD as-tu lus ${c} ?`,
+          (c) => `Combien de fois par semaine manges-tu des pâtes ou du riz ${c} ?`,
+          (c) => `Combien de photos prends-tu avec ton téléphone ${c} ?`,
+          (c) => `Combien d'applications ouvres-tu régulièrement ${c} ?`
+        ],
+        imposteur: [
+          (c) => `Combien de fois es-tu allé au cinéma ou au spectacle ${c} ?`,
+          (c) => `Combien de plantes vertes ou fleurs y a-t-il ${c} ?`,
+          (c) => `Combien de tasses ou verres d'eau bois-tu par jour ${c} ?`,
+          (c) => `Combien de cadeaux offres-tu environ ${c} ?`,
+          (c) => `Combien de kilomètres marches-tu ou cours-tu ${c} ?`
+        ]
       },
       {
-        themes: ["en voiture sur un long trajet", "dans une salle d'attente", "un jour de pluie", "en vacances à la mer", "à la montagne"],
-        reglo: (t) => `Quelle activité préfères-tu faire ${t} ?`,
-        imposteur: (t) => `Qu'est-ce qui t'ennuie le plus ${t} ?`
+        contexts: ["le dimanche midi", "en vacances", "au restaurant", "l'hiver", "pour un goûter"],
+        reglo: [
+          (c) => `Quel plat ou aliment te fait le plus plaisir ${c} ?`,
+          (c) => `Quelle boisson commandes-tu en premier ${c} ?`,
+          (c) => `Quel dessert est incontournable pour toi ${c} ?`
+        ],
+        imposteur: [
+          (c) => `Quel aliment refuses-tu catégoriquement de manger ${c} ?`,
+          (c) => `Quel produit achètes-tu toujours en double au supermarché ${c} ?`,
+          (c) => `Quel ingrédient oublies-tu souvent d'acheter ${c} ?`
+        ]
       },
       {
-        themes: ["un acteur ou une actrice", "un chanteur ou un groupe", "un sportif célèbre", "un personnage de film", "un humoriste"],
-        reglo: (t) => `Cite ${t} que tu apprécies beaucoup.`,
-        imposteur: (t) => `Cite ${t} que tout le monde connaît mais sans plus pour toi.`
+        contexts: ["dans la cuisine", "dans ta valise", "dans le salon", "dans ta poche ou ton sac", "sur ta table de nuit"],
+        reglo: [
+          (c) => `Quel est l'objet le plus utile que tu gardes ${c} ?`,
+          (c) => `Quel objet utilises-tu absolument tous les jours ${c} ?`,
+          (c) => `Quel objet emportes-tu en priorité ${c} ?`
+        ],
+        imposteur: [
+          (c) => `Quel objet traîne ${c} et ne sert presque jamais ?`,
+          (c) => `Quel objet as-tu déjà cassé ou perdu ${c} ?`,
+          (c) => `Quel objet faudrait-il remplacer par un neuf ${c} ?`
+        ]
       },
       {
-        themes: ["dans la cuisine", "dans le salon", "dans ta valise", "dans le garage ou le placard", "sur ton téléphone"],
-        reglo: (t) => `Quel est l'objet ou l'appli le plus utile ${t} ?`,
-        imposteur: (t) => `Quel objet ne sert presque jamais ${t} ?`
+        contexts: ["en France", "en Europe", "pour un week-end", "en été", "en famille"],
+        reglo: [
+          (c) => `Quelle destination conseillerais-tu les yeux fermés ${c} ?`,
+          (c) => `Quel endroit as-tu adoré visiter ${c} ?`,
+          (c) => `Où aimerais-tu retourner très vite ${c} ?`
+        ],
+        imposteur: [
+          (c) => `Quel endroit trouves-tu toujours beaucoup trop bruyant ${c} ?`,
+          (c) => `Où n'as-tu encore jamais mis les pieds ${c} ?`,
+          (c) => `Quel lieu t'a laissé un souvenir un peu décevant ${c} ?`
+        ]
       },
       {
-        themes: ["un légume", "un fruit", "un fromage", "une pâtisserie", "une épice ou herbe aromatique"],
-        reglo: (t) => `Cite ${t} que tu adores cuisiner ou manger.`,
-        imposteur: (t) => `Cite ${t} que tu achètes rarement.`
-      },
-      {
-        themes: ["une ville de France", "un pays d'Europe", "un monument connu", "un parc d'attractions ou musée"],
-        reglo: (t) => `Cite ${t} que tu conseillerais à un ami de visiter.`,
-        imposteur: (t) => `Cite ${t} où tu n'es encore jamais allé.`
-      },
-      {
-        themes: ["un métier", "un instrument de musique", "une langue étrangère", "un loisir créatif"],
-        reglo: (t) => `Cite ${t} qui te fascine ou que tu aimerais maîtriser.`,
-        imposteur: (t) => `Cite ${t} qui te semble super difficile à apprendre.`
-      },
-      {
-        themes: ["à Noël", "pour un anniversaire", "le week-end", "pendant les fêtes de fin d'année"],
-        reglo: (t) => `Quel est ton meilleur souvenir ou rituel ${t} ?`,
-        imposteur: (t) => `Quel cadeau ou surprise aimerais-tu recevoir ${t} ?`
+        contexts: ["au cinéma", "à la télévision", "dans la musique", "dans le sport", "dans les dessins animés"],
+        reglo: [
+          (c) => `Quelle personnalité ou quel personnage admires-tu ${c} ?`,
+          (c) => `Qui te fait toujours passer un bon moment ${c} ?`,
+          (c) => `Quelle figure connue toute la famille apprécie ${c} ?`
+        ],
+        imposteur: [
+          (c) => `Qui vois-tu partout ${c} alors que tu n'es pas fan ?`,
+          (c) => `Avec qui aimerais-tu discuter 10 minutes par curiosité ${c} ?`,
+          (c) => `Quel nom te vient en tête si on parle de coiffure improbable ${c} ?`
+        ]
       }
     ];
 
     const usedQuestions = new Set();
 
     function generateFamilyQuestionPair() {
-      // Mélange entre les questions écrites à la main et le générateur combinatoire infini
-      for (let attempt = 0; attempt < 40; attempt++) {
+      for (let attempt = 0; attempt < 80; attempt++) {
         let pair;
-        if (Math.random() < 0.35 && usedQuestions.size < BASE_PAIRS.length) {
-          pair = BASE_PAIRS[Math.floor(Math.random() * BASE_PAIRS.length)];
+        if (Math.random() < 0.45 && usedQuestions.size < CURATED_UNRELATED_PAIRS.length) {
+          pair = CURATED_UNRELATED_PAIRS[Math.floor(Math.random() * CURATED_UNRELATED_PAIRS.length)];
         } else {
-          const tpl = AI_TEMPLATES[Math.floor(Math.random() * AI_TEMPLATES.length)];
-          const theme = tpl.themes[Math.floor(Math.random() * tpl.themes.length)];
-          pair = {
-            reglo: tpl.reglo(theme),
-            imposteur: tpl.imposteur(theme)
-          };
+          const cat = AI_GENERATOR_CATEGORIES[Math.floor(Math.random() * AI_GENERATOR_CATEGORIES.length)];
+          const ctxR = cat.contexts[Math.floor(Math.random() * cat.contexts.length)];
+          const ctxI = cat.contexts[Math.floor(Math.random() * cat.contexts.length)];
+          const rFn = cat.reglo[Math.floor(Math.random() * cat.reglo.length)];
+          const iFn = cat.imposteur[Math.floor(Math.random() * cat.imposteur.length)];
+          pair = { reglo: rFn(ctxR), imposteur: iFn(ctxI) };
         }
         const key = pair.reglo + "|" + pair.imposteur;
         if (!usedQuestions.has(key)) {
@@ -619,40 +749,38 @@
           return pair;
         }
       }
-      // Si tout a été vu après des dizaines de manches, on réinitialise la mémoire
       usedQuestions.clear();
-      return BASE_PAIRS[0];
+      return CURATED_UNRELATED_PAIRS[0];
     }
 
     // =========================================================
     // 2. GESTION MULTI-TÉLÉPHONES (PEERJS) & ÉTAT DU JEU
     // =========================================================
-    const PEER_PREFIX = "QUIAMENTI-FAMILLE-2026-";
+    const PEER_PREFIX = "QUIAMENTI-FAM-V3-";
     let peer = null;
     let isHost = false;
     let roomCode = "";
     let myId = "";
     let myName = "";
     let hostConn = null;
-    const guestConns = {}; // id -> DataConnection
+    const guestConns = {};
 
-    // État global géré par le chef de partie
     let gameState = {
-      phase: "lobby", // lobby | round | vote | results
+      phase: "lobby",
       round: 0,
-      players: [], // { id, name, score, isHost }
+      players: [],
       impostorId: null,
       regloQuestion: "",
       impostorQuestion: "",
-      answers: {}, // playerId -> string
-      votes: {},   // voterId -> targetId
+      answers: {},
+      votes: {},
       lastOutcome: ""
     };
 
     let selectedVoteTarget = null;
-    let isQuestionHidden = false;
+    let isScreenMasked = false;
+    let debateInterval = null;
 
-    // Utilitaires UI
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
@@ -715,7 +843,7 @@
         });
       });
 
-      peer.on("error", (err) => {
+      peer.on("error", () => {
         document.getElementById("btnCreateRoom").disabled = false;
         document.getElementById("btnCreateRoom").textContent = "Créer une partie (Chef)";
         showError("Erreur de connexion réseau. Réessaie !");
@@ -750,9 +878,7 @@
     }
 
     function broadcastState() {
-      // Met à jour l'hôte
       applyStateToUI(gameState);
-      // Envoie à chaque invité (en masquant la question de l'autre rôle pour éviter toute fuite)
       Object.values(guestConns).forEach(conn => {
         if (conn.open) {
           conn.send({ type: "STATE", state: buildSafeStateForPlayer(conn.peer) });
@@ -766,14 +892,14 @@
         phase: gameState.phase,
         round: gameState.round,
         players: gameState.players,
-        isImpostor: gameState.phase === "results" ? isImp : isImp,
+        isImpostor: isImp,
         myQuestion: gameState.phase === "lobby" ? "" : (isImp ? gameState.impostorQuestion : gameState.regloQuestion),
         regloQuestion: (gameState.phase === "vote" || gameState.phase === "results") ? gameState.regloQuestion : "",
         impostorQuestion: gameState.phase === "results" ? gameState.impostorQuestion : "",
         impostorId: gameState.phase === "results" ? gameState.impostorId : null,
         answersCount: Object.keys(gameState.answers).length,
         hasAnswered: Boolean(gameState.answers[playerId]),
-        answers: gameState.phase === "vote" || gameState.phase === "results" ? gameState.answers : {},
+        answers: (gameState.phase === "vote" || gameState.phase === "results") ? gameState.answers : {},
         votesCount: Object.keys(gameState.votes).length,
         hasVoted: Boolean(gameState.votes[playerId]),
         lastOutcome: gameState.lastOutcome
@@ -809,7 +935,6 @@
 
     function checkAllVotesIn() {
       if (Object.keys(gameState.votes).length >= gameState.players.length) {
-        // Calcul des scores
         const voteCounts = {};
         Object.values(gameState.votes).forEach(targetId => {
           voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
@@ -830,12 +955,10 @@
 
         gameState.players.forEach(p => {
           if (impostorCaught) {
-            // Chaque Réglo qui a voté juste gagne +2 pts (ou +1 pt pour les autres Réglo)
             if (p.id !== gameState.impostorId) {
               p.score += (gameState.votes[p.id] === gameState.impostorId) ? 2 : 1;
             }
           } else {
-            // L'imposteur a réussi à berner la famille : +3 pts pour lui !
             if (p.id === gameState.impostorId) {
               p.score += 3;
             }
@@ -843,8 +966,8 @@
         });
 
         gameState.lastOutcome = impostorCaught
-          ? "🕵️ Démasqué ! Les Réglo ont déjoué son mensonge."
-          : "🎭 Bien joué ! L'imposteur a réussi à se fondre dans la masse (+3 pts).";
+          ? "🕵️ Démasqué ! Les Réglo ont grillé sa fausse piste."
+          : "🎭 Bluff parfait ! L'imposteur a fait croire qu'il avait la même question (+3 pts).";
 
         gameState.phase = "results";
       }
@@ -852,7 +975,7 @@
     }
 
     // =========================================================
-    // 4. LOGIQUE INVITÉ (REJOINDRE AVEC LE CODE)
+    // 4. LOGIQUE INVITÉ
     // =========================================================
     document.getElementById("btnJoinRoom").addEventListener("click", () => {
       const name = document.getElementById("playerNameInput").value.trim();
@@ -884,7 +1007,7 @@
           if (data.type === "ERROR") {
             showError(data.message);
             document.getElementById("btnJoinRoom").disabled = false;
-            document.getElementById("btnJoinRoom").textContent = "Rejoindre le salon";
+            document.getElementById("btnJoinRoom").textContent = "Rejoindre la partie";
           }
           if (data.type === "STATE") {
             applyStateToUI(data.state);
@@ -899,37 +1022,75 @@
 
       peer.on("error", () => {
         document.getElementById("btnJoinRoom").disabled = false;
-        document.getElementById("btnJoinRoom").textContent = "Rejoindre le salon";
+        document.getElementById("btnJoinRoom").textContent = "Rejoindre la partie";
         showError("Salon introuvable. Vérifie le code à 4 lettres !");
       });
     });
 
     // =========================================================
-    // 5. RENDU DES ÉCRANS & ROULETTE DE RÔLE
+    // 5. RENDU DES ÉCRANS, MASQUAGE TOTAL & MINUTEUR
     // =========================================================
     let lastRenderedRound = 0;
     let lastRenderedPhase = "";
+
+    function setPrivacyMask(masked) {
+      isScreenMasked = masked;
+      const shield = document.getElementById("privacyShield");
+      const secret = document.getElementById("secretContainer");
+      const btn = document.getElementById("btnTogglePrivacy");
+
+      if (isScreenMasked) {
+        secret.style.display = "none";
+        shield.classList.add("active");
+        btn.textContent = "👁️ Afficher";
+      } else {
+        shield.classList.remove("active");
+        secret.style.display = "block";
+        btn.textContent = "🙈 Masquer mon écran";
+      }
+    }
+
+    document.getElementById("btnTogglePrivacy").addEventListener("click", () => {
+      setPrivacyMask(!isScreenMasked);
+    });
+
+    function startDebateTimer() {
+      clearInterval(debateInterval);
+      let secondsLeft = 90;
+      const el = document.getElementById("debateTimerText");
+      el.textContent = "01:30";
+      debateInterval = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft <= 0) {
+          clearInterval(debateInterval);
+          el.textContent = "Temps écoulé !";
+          return;
+        }
+        const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+        const s = String(secondsLeft % 60).padStart(2, "0");
+        el.textContent = `${m}:${s}`;
+      }, 1000);
+    }
 
     function applyStateToUI(rawState) {
       const state = isHost ? buildSafeStateForPlayer(myId) : rawState;
 
       if (state.phase === "lobby") {
+        clearInterval(debateInterval);
         showScreen("screenLobby");
         renderLobby(state.players);
       }
 
       if (state.phase === "round") {
+        clearInterval(debateInterval);
         showScreen("screenRound");
         document.getElementById("roundCounterPill").textContent = `Manche ${state.round} • Illimité`;
 
-        // Lancer l'animation roulette uniquement au début de chaque nouvelle manche
         if (lastRenderedRound !== state.round || lastRenderedPhase !== "round") {
           lastRenderedRound = state.round;
           lastRenderedPhase = "round";
           selectedVoteTarget = null;
-          isQuestionHidden = false;
-          document.getElementById("myQuestionText").classList.remove("blurred");
-          document.getElementById("btnTogglePrivacy").textContent = "👁️ Masquer";
+          setPrivacyMask(false);
           document.getElementById("myAnswerInput").value = "";
 
           runRoleRoulette(state.isImpostor, state.myQuestion);
@@ -947,11 +1108,13 @@
       }
 
       if (state.phase === "vote") {
-        lastRenderedPhase = "vote";
         showScreen("screenVote");
+        if (lastRenderedPhase !== "vote") {
+          lastRenderedPhase = "vote";
+          startDebateTimer();
+        }
         document.getElementById("officialQuestionText").textContent = state.regloQuestion;
 
-        // Afficher toutes les réponses
         const answersList = document.getElementById("allAnswersList");
         answersList.innerHTML = "";
         state.players.forEach(p => {
@@ -975,6 +1138,7 @@
       }
 
       if (state.phase === "results") {
+        clearInterval(debateInterval);
         lastRenderedPhase = "results";
         showScreen("screenResults");
 
@@ -984,7 +1148,6 @@
         document.getElementById("revealRegloQ").textContent = state.regloQuestion;
         document.getElementById("revealImpostorQ").textContent = state.impostorQuestion;
 
-        // Classement trié
         const sorted = [...state.players].sort((a, b) => b.score - a.score);
         const sb = document.getElementById("scoreBoardList");
         sb.innerHTML = "";
@@ -1012,7 +1175,7 @@
         li.className = "player-item";
         li.innerHTML = `
           <span class="player-name">${escapeHtml(p.name)}</span>
-          ${p.isHost ? '<span class="crown">👑 Chef</span>' : '<span style="color:var(--reglo); font-size:0.8rem;">Prêt</span>'}
+          ${p.isHost ? '<span class="crown">👑 Chef</span>' : '<span style="color:var(--reglo); font-size:0.8rem; font-weight:700;">Prêt</span>'}
         `;
         ul.appendChild(li);
       });
@@ -1028,13 +1191,14 @@
     }
 
     function runRoleRoulette(isImpostor, questionText) {
+      const rBox = document.getElementById("rouletteBox");
       const rText = document.getElementById("rouletteText");
       const rHint = document.getElementById("rouletteHint");
       const qArea = document.getElementById("questionArea");
 
       qArea.style.display = "none";
+      rBox.className = "roulette-box";
       rHint.textContent = "Tirage au sort de ton rôle...";
-      rText.className = "roulette-text";
 
       const words = ["RÉGLO", "IMPOSTEUR", "RÉGLO", "IMPOSTEUR"];
       let step = 0;
@@ -1044,41 +1208,26 @@
         rText.textContent = w;
         rText.className = "roulette-text " + (w === "IMPOSTEUR" ? "role-imposteur" : "role-reglo");
         step++;
-      }, 95);
+      }, 90);
 
       setTimeout(() => {
         clearInterval(interval);
         if (isImpostor) {
+          rBox.className = "roulette-box is-imposteur";
           rText.textContent = "IMPOSTEUR";
           rText.className = "roulette-text role-imposteur";
-          rHint.textContent = "Chut ! Ta question est légèrement différente. Reste crédible !";
+          rHint.textContent = "Ta question n'a rien à voir avec la leur ! Réponds comme si de rien n'était.";
         } else {
+          rBox.className = "roulette-box is-reglo";
           rText.textContent = "RÉGLO";
           rText.className = "roulette-text role-reglo";
-          rHint.textContent = "Tu es Réglo ! Réponds honnêtement à ta question.";
+          rHint.textContent = "Tu es Réglo ! Réponds naturellement à ta question.";
         }
         document.getElementById("myQuestionText").textContent = questionText;
         qArea.style.display = "block";
       }, 1700);
     }
 
-    // Bouton anti-curieux pour masquer sa question
-    document.getElementById("btnTogglePrivacy").addEventListener("click", () => {
-      isQuestionHidden = !isQuestionHidden;
-      const qEl = document.getElementById("myQuestionText");
-      const rEl = document.getElementById("rouletteText");
-      if (isQuestionHidden) {
-        qEl.classList.add("blurred");
-        rEl.classList.add("blurred");
-        document.getElementById("btnTogglePrivacy").textContent = "🙈 Afficher";
-      } else {
-        qEl.classList.remove("blurred");
-        rEl.classList.remove("blurred");
-        document.getElementById("btnTogglePrivacy").textContent = "👁️ Masquer";
-      }
-    });
-
-    // Envoi de réponse
     document.getElementById("btnSubmitAnswer").addEventListener("click", () => {
       const val = document.getElementById("myAnswerInput").value.trim();
       if (!val) return showError("Écris une petite réponse avant d'envoyer !");
@@ -1093,12 +1242,11 @@
       }
     });
 
-    // Boutons de vote
     function renderVoteButtons(playersList) {
       const container = document.getElementById("voteButtonsList");
       container.innerHTML = "";
       playersList.forEach(p => {
-        if (p.id === myId) return; // On ne vote pas pour soi-même
+        if (p.id === myId) return;
         const btn = document.createElement("button");
         btn.className = "vote-btn" + (selectedVoteTarget === p.id ? " selected" : "");
         btn.innerHTML = `<span>${escapeHtml(p.name)}</span><span>${selectedVoteTarget === p.id ? "🎯 Choisi" : "Voter"}</span>`;
