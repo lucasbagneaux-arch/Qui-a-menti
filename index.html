@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Qui a menti ? — Édition Famille</title>
+  <title>Qui a menti ? — Édition Soirée &amp; Famille</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
@@ -33,7 +33,7 @@
     body {
       background:
         radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.18), transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(244, 63, 94, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(244, 63, 94, 0.14), transparent 45%),
         var(--bg);
       color: var(--text);
       min-height: 100dvh;
@@ -47,8 +47,8 @@
     .app {
       position: relative;
       width: 100%;
-      max-width: 500px;
-      background: rgba(17, 24, 39, 0.94);
+      max-width: 520px;
+      background: rgba(17, 24, 39, 0.95);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
@@ -62,7 +62,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background: rgba(9, 13, 22, 0.88);
+      background: rgba(9, 13, 22, 0.9);
       border: 1px solid var(--border);
       border-radius: 15px;
       padding: 8px 10px;
@@ -323,7 +323,7 @@
       flex-direction: column;
       gap: 7px;
       margin: 10px 0 14px;
-      max-height: 210px;
+      max-height: 220px;
       overflow-y: auto;
     }
 
@@ -570,6 +570,17 @@
       display: none;
     }
 
+    .warn-hard {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
     .footer-note {
       text-align: center;
       font-size: 0.74rem;
@@ -592,9 +603,9 @@
     </div>
 
     <div class="header">
-      <div class="badge">✨ Édition Famille • Objectif 15 Pts</div>
+      <div class="badge">🎲 100 % Local • Sans IA • Objectif 15 Pts</div>
       <h1>Qui a menti ?</h1>
-      <p class="subtitle">Premier à 15 pts • Roulette 🎡 toutes les 5 min (ou 3 pts) jusqu'à 200 % • Gemini IA &amp; Chat.</p>
+      <p class="subtitle">Questions uniques sans répétition • Roulette 🎡 toutes les 5 min (ou 3 pts) • Scores négatifs actifs.</p>
     </div>
 
     <div class="error-msg" id="errorBox"></div>
@@ -618,11 +629,11 @@
       <button class="btn btn-gold" id="btnSpinWheel" type="button">🎰 Lancer la roulette</button>
     </div>
 
-    <!-- ÉCRAN 1 : ACCUEIL & RECHERCHE DE SALON -->
+    <!-- ÉCRAN 1 : ACCUEIL -->
     <div class="screen active" id="screenHome">
       <div class="input-group">
         <label for="playerNameInput">Ton prénom</label>
-        <input type="text" id="playerNameInput" maxlength="16" placeholder="Ex : Lucas, Maman, Papa..." />
+        <input type="text" id="playerNameInput" maxlength="16" placeholder="Ex : Lucas, Léa, Alex..." />
       </div>
 
       <div class="input-group">
@@ -630,13 +641,12 @@
         <select id="gameModeSelect">
           <option value="familial">👨‍👩‍👧‍👦 Mode Familial (questions douces &amp; drôles)</option>
           <option value="normal">⚖️ Mode Normal (débat équilibré)</option>
-          <option value="hard">🔥 Mode Hard (questions piégeuses &amp; bluff serré)</option>
+          <option value="hard">🔥 Mode Hard 18+ (questions très chaudes &amp; bluff)</option>
         </select>
       </div>
 
-      <div class="input-group">
-        <label for="geminiApiKeyInput">Clé API Gemini (locale sur cet appareil, optionnelle)</label>
-        <input type="password" id="geminiApiKeyInput" autocomplete="off" placeholder="AIza... (repli auto sans clé)" />
+      <div class="warn-hard" id="hardWarningBox">
+        🔥 <strong>Mode Hard 18+ :</strong> questions sexuelles, crushs et secrets très chauds. Réservé aux adultes consentants.
       </div>
 
       <button class="btn btn-primary" id="btnCreateRoom" type="button">Créer une partie (Chef)</button>
@@ -650,18 +660,18 @@
 
       <div style="display:flex; gap:8px; margin-bottom:10px;">
         <button class="btn btn-secondary" id="btnJoinRoom" type="button">Rejoindre / Demander accès</button>
-        <button class="btn btn-secondary btn-sm" id="btnScanRooms" type="button" title="Lancer une recherche">🔍 Chercher</button>
+        <button class="btn btn-secondary btn-sm" id="btnResetHistory" type="button" title="Réinitialiser l'historique des questions">♻️ Historique</button>
       </div>
 
       <div id="knownRoomsBox" class="panel-box" style="display:none;">
         <div style="font-size:0.78rem; font-weight:800; color:#c7d2fe; margin-bottom:6px;">
-          Salons récents / trouvés (le chef valide l'entrée) :
+          Salons récents (le chef valide l'entrée) :
         </div>
         <div id="knownRoomsList" class="answers-grid"></div>
       </div>
     </div>
 
-    <!-- ÉCRAN 2 : SALON D'ATTENTE & DEMANDES D'ENTRÉE -->
+    <!-- ÉCRAN 2 : SALON D'ATTENTE -->
     <div class="screen" id="screenLobby">
       <div class="room-code-box">
         <div class="label">Code du salon • Mode <span id="lobbyModeName">Familial</span></div>
@@ -690,7 +700,7 @@
         <button class="btn btn-success" id="btnStartGame" type="button" disabled>En attente d'au moins 3 joueurs...</button>
       </div>
       <div id="guestWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.85rem; padding:8px;">
-        En attente du chef de partie (tu peux rejoindre même si une manche est lancée)...
+        En attente du chef de partie...
       </div>
     </div>
 
@@ -714,7 +724,7 @@
       <div id="secretContainer">
         <div class="roulette-box" id="rouletteBox">
           <div style="font-size:0.78rem; color:var(--muted); margin-bottom:4px;" id="rouletteHint">
-            Tirage imprévisible en cours...
+            Tirage en cours...
           </div>
           <div class="roulette-text" id="rouletteText">RÉGLO</div>
         </div>
@@ -729,8 +739,8 @@
 
           <div id="answerInputZone">
             <div class="input-group">
-              <label for="myAnswerInput">Ta réponse (examinée par l'IA anti-triche)</label>
-              <input type="text" id="myAnswerInput" maxlength="80" placeholder="Écris ta réponse ici..." />
+              <label for="myAnswerInput">Ta réponse</label>
+              <input type="text" id="myAnswerInput" maxlength="100" placeholder="Écris ta réponse ici..." />
             </div>
             <button class="btn btn-primary" id="btnSubmitAnswer" type="button">Envoyer ma réponse</button>
           </div>
@@ -748,7 +758,7 @@
     <!-- ÉCRAN 4 : DÉBAT & VOTE -->
     <div class="screen" id="screenVote">
       <div class="timer-bar">
-        <span>💬 Débat (fin auto au temps écoulé)</span>
+        <span>💬 Débat (fin auto à 00:00)</span>
         <div style="display:flex; align-items:center; gap:8px;">
           <span id="debateTimerText">01:30</span>
           <button class="btn btn-secondary btn-sm" id="btnForceVote" type="button" style="display:none;">Clore</button>
@@ -773,12 +783,12 @@
       <div id="voteSentZone" style="display:none; text-align:center; padding:12px; background:var(--bg); border-radius:14px; margin-top:8px; border:1px solid var(--border);">
         <div style="font-weight:800; color:var(--gold);">🗳️ Vote enregistré !</div>
         <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;" id="votesProgressText">
-          Passage aux réponses à la fin du chrono ou dès que tous votent.
+          En attente des autres votes...
         </div>
       </div>
     </div>
 
-    <!-- ÉCRAN 5 : RÉSULTATS & SCORES -->
+    <!-- ÉCRAN 5 : RÉSULTATS -->
     <div class="screen" id="screenResults">
       <div class="winner-banner" id="winnerBanner" style="display:none;">
         <div style="font-size:0.76rem; color:#fde68a; font-weight:800; text-transform:uppercase;">
@@ -807,7 +817,7 @@
       <ul class="player-list" id="scoreBoardList"></ul>
 
       <div id="hostNextControls" style="display:none;">
-        <button class="btn btn-primary" id="btnNextRound" type="button">Manche suivante (question Gemini)</button>
+        <button class="btn btn-primary" id="btnNextRound" type="button">Manche suivante (question unique)</button>
         <button class="btn btn-secondary" id="btnResetGame" type="button" style="display:none; margin-top:8px;">Nouvelle partie de zéro (0 pt)</button>
       </div>
       <div id="guestNextWaitMsg" style="display:none; text-align:center; color:var(--muted); font-size:0.84rem; padding:6px;">
@@ -815,36 +825,17 @@
       </div>
     </div>
 
-    <!-- CHAT & ASSISTANT IA -->
+    <!-- CHAT LOCAL -->
     <div class="panel-box" id="socialAiSection" style="display:none; margin-top:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
-        <span style="font-size:0.8rem; font-weight:800; color:#c7d2fe;">💬 Chat &amp; Gemini IA</span>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-secondary btn-sm" id="btnTabChat" type="button">Chat</button>
-          <button class="btn btn-secondary btn-sm" id="btnTabAi" type="button">✨ Assistant Gemini</button>
-        </div>
-      </div>
-
-      <div id="chatPane">
-        <div class="chat-box" id="chatMessagesList"></div>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="chatInput" maxlength="140" placeholder="Écrire un message (examiné par l'IA)..." style="padding:10px 12px; font-size:0.88rem;" />
-          <button class="btn btn-primary btn-sm" id="btnSendChat" type="button">Envoyer</button>
-        </div>
-      </div>
-
-      <div id="aiAssistantPane" style="display:none;">
-        <div class="chat-box" id="aiMessagesList">
-          <div class="chat-msg"><strong>✨ Assistant Gemini :</strong> Pose-moi une question sur les règles, les modes ou les stratégies de bluff.</div>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="aiPromptInput" maxlength="140" placeholder="Ex : Comment bluffer en mode Hard ?" style="padding:10px 12px; font-size:0.88rem;" />
-          <button class="btn btn-gold btn-sm" id="btnAskAi" type="button">Demander</button>
-        </div>
+      <div style="font-size:0.8rem; font-weight:800; color:#c7d2fe; margin-bottom:8px;">💬 Chat du salon</div>
+      <div class="chat-box" id="chatMessagesList"></div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="chatInput" maxlength="140" placeholder="Écrire un message..." style="padding:10px 12px; font-size:0.88rem;" />
+        <button class="btn btn-primary btn-sm" id="btnSendChat" type="button">Envoyer</button>
       </div>
     </div>
 
-    <div class="footer-note">100 % familial • 3 joueurs min • Scores négatifs actifs</div>
+    <div class="footer-note">100 % local • Sans IA • 3 joueurs min • Scores négatifs actifs</div>
   </div>
 
   <script>
@@ -855,45 +846,67 @@
     const FIVE_MIN_SECONDS = 300;
     const DEBATE_SECONDS = 90;
 
-    // Modèle Gemini par défaut (tu peux l'adapter si besoin)
-    const GEMINI_MODEL = "gemini-2.5-flash";
-    const GEMINI_KEY_STORAGE = "quiamenti_gemini_key_v1";
+    const PEER_PREFIX = "QUIAMENTI-LOCAL-V10-";
+    const KNOWN_ROOMS_KEY = "quiamenti_known_rooms_v2";
+    const USED_PAIRS_KEY = "quiamenti_used_pairs_v2";
 
     const WHEEL_200_ITEMS = [
-      { id: "plus_1", label: "+1 point", oddsText: "60/200 sur roue 200%", weight: 60 },
-      { id: "nothing", label: "Rien du tout (0 pt)", oddsText: "45/200 sur roue 200%", weight: 45 },
-      { id: "shield", label: "Bouclier anti-coup bas", oddsText: "25/200 sur roue 200%", weight: 25 },
-      { id: "plus_2", label: "+2 points", oddsText: "20/200 sur roue 200%", weight: 20 },
-      { id: "minus_2_target", label: "Coup bas (-2 pts à un joueur)", oddsText: "15/200 sur roue 200%", weight: 15 },
-      { id: "free_spin", label: "+1 tour gratuit", oddsText: "13/200 sur roue 200%", weight: 13 },
-      { id: "force_impostor", label: "⚡ Rendre quelqu'un Imposteur (prochaine manche)", oddsText: "8/200 sur roue 200%", weight: 8 },
-      { id: "choose_role", label: "🎭 Choisir son rôle (prochaine manche)", oddsText: "6/200 sur roue 200%", weight: 6 },
-      { id: "minus_4_target", label: "💥 Gros coup bas (-4 pts à un joueur)", oddsText: "5/200 sur roue 200%", weight: 5 },
-      { id: "jackpot_5", label: "💎 Jackpot +5 points", oddsText: "3/200 sur roue 200%", weight: 3 }
+      { id: "plus_1", label: "+1 point", oddsText: "60/200", weight: 60 },
+      { id: "nothing", label: "Rien du tout (0 pt)", oddsText: "45/200", weight: 45 },
+      { id: "shield", label: "Bouclier anti-coup bas", oddsText: "25/200", weight: 25 },
+      { id: "plus_2", label: "+2 points", oddsText: "20/200", weight: 20 },
+      { id: "minus_2_target", label: "Coup bas (-2 pts à un joueur)", oddsText: "15/200", weight: 15 },
+      { id: "free_spin", label: "+1 tour gratuit", oddsText: "13/200", weight: 13 },
+      { id: "force_impostor", label: "⚡ Rendre quelqu'un Imposteur", oddsText: "8/200", weight: 8 },
+      { id: "choose_role", label: "🎭 Choisir son rôle (prochaine manche)", oddsText: "6/200", weight: 6 },
+      { id: "minus_4_target", label: "💥 Gros coup bas (-4 pts à un joueur)", oddsText: "5/200", weight: 5 },
+      { id: "jackpot_5", label: "💎 Jackpot +5 points", oddsText: "3/200", weight: 3 }
     ];
 
-    const CURATED_PAIRS_BY_MODE = {
+    const QUESTION_BANK = {
       familial: [
-        { reglo: "Combien de paires de chaussures utilises-tu vraiment en ce moment ?", imposteur: "Combien de films as-tu vus au cinéma cette année ?" },
-        { reglo: "Quel dessert est incontournable pour toi en famille ?", imposteur: "Quel aliment refuses-tu souvent de manger ?" },
-        { reglo: "Quel animal te ferait craquer si tu pouvais l'adopter ?", imposteur: "Quel animal fait le bruit le plus drôle selon toi ?" },
-        { reglo: "Quel jeu de société déclenche toujours des fous rires ?", imposteur: "À quel jeu jouais-tu dans la cour de récréation ?" }
+        ["Combien de paires de chaussures utilises-tu vraiment en ce moment ?", "Combien de films as-tu vus au cinéma cette année ?"],
+        ["Quel dessert est incontournable pour toi en famille ?", "Quel aliment refuses-tu souvent de manger ?"],
+        ["Quel animal te ferait craquer si tu pouvais l'adopter ?", "Quel animal fait le bruit le plus drôle selon toi ?"],
+        ["Quel jeu de société déclenche toujours des fous rires ?", "À quel jeu jouais-tu dans la cour de récréation ?"],
+        ["Quel est ton parfum de glace préféré en été ?", "Quelle boisson chaude tu bois le plus souvent ?"],
+        ["Quel dessin animé de ton enfance tu pourrais revoir aujourd'hui ?", "Quel film d'animation fait pleurer à tous les coups ?"],
+        ["Quel jour de la semaine préfères-tu ?", "Quelle saison te donne le plus d'énergie ?"],
+        ["Quel objet de ta chambre tu sauverais en premier ?", "Quel cadeau reçu enfant t'a le plus marqué ?"],
+        ["Quelle activité fais-tu pour te détendre un dimanche ?", "Quelle corvée maison tu repousses toujours ?"],
+        ["Quel fruit manges-tu le plus facilement ?", "Quel légume tu n'as jamais aimé ?"],
+        ["Quel surnom on te donne le plus ?", "Quel prénom tu trouves joli pour un animal ?"],
+        ["Quel est le meilleur petit-déjeuner du monde ?", "Quel est le pire repas de cantine de ta vie ?"]
       ],
       normal: [
-        { reglo: "À quel âge as-tu appris à faire du vélo sans petites roues ?", imposteur: "Combien d'heures de sommeil te faut-il pour être en forme ?" },
-        { reglo: "Quel plat commandes-tu presque toujours au restaurant ?", imposteur: "Quel plat prend beaucoup trop de temps à préparer ?" },
-        { reglo: "Dans quelle ville ou région rêverais-tu d'habiter ?", imposteur: "Où as-tu passé tes meilleures vacances d'enfance ?" },
-        { reglo: "Quelle chanson met tout le monde de bonne humeur en voiture ?", imposteur: "Quel artiste ou groupe aimerais-tu voir en concert ?" }
+        ["À quel âge as-tu appris à faire du vélo sans petites roues ?", "Combien d'heures de sommeil te faut-il pour être en forme ?"],
+        ["Quel plat commandes-tu presque toujours au restaurant ?", "Quel plat prend beaucoup trop de temps à préparer ?"],
+        ["Dans quelle ville ou région rêverais-tu d'habiter ?", "Où as-tu passé tes meilleures vacances d'enfance ?"],
+        ["Quelle chanson met tout le monde de bonne humeur en voiture ?", "Quel artiste ou groupe aimerais-tu voir en concert ?"],
+        ["Quel est le meilleur achat à moins de 30 € ?", "Quel achat tu regrettes le plus ?"],
+        ["Tu préfères lire, regarder une série ou jouer ?", "Quel est le dernier film qui t'a vraiment marqué ?"],
+        ["Quel est ton talent caché ou inutile ?", "Quelle compétence aimerais-tu maîtriser en 1 semaine ?"],
+        ["Quel moyen de transport détestes-tu le plus ?", "Quel est le plus long trajet que tu aies fait ?"],
+        ["Quel est ton rituel du matin ?", "Quelle est ta pire habitude tard le soir ?"],
+        ["Quel souvenir de voyage te revient souvent ?", "Quel pays tu ne visiterais pas même gratuit ?"]
       ],
       hard: [
-        { reglo: "Combien de minutes mets-tu pour te préparer un matin pressé ?", imposteur: "Combien de kilomètres peux-tu marcher sans être fatigué ?" },
-        { reglo: "Quel objet gardes-tu toujours dans ta poche ou ton sac ?", imposteur: "Quel objet perds-tu au moins une fois par semaine chez toi ?" },
-        { reglo: "Quel choix récent as-tu fait à l'instinct ?", imposteur: "Quelle habitude aimerais-tu changer dès demain ?" },
-        { reglo: "Quelle question te mettrait le plus mal à l'aise si on te la posait ?", imposteur: "Quel compliment te fait toujours sourire ?" }
+        ["Quel est ton plus gros fantasme inavouable ?", "Quelle est la chose la plus folle que tu aies faite au lit ?"],
+        ["Tu as déjà eu un crush sur quelqu'un ici ?", "Qui dans cette pièce tu trouverais le plus sexy en solo ?"],
+        ["Quel est ton pire plan cul ou date raté ?", "Quel est le message le plus chaud que tu aies envoyé ?"],
+        ["Tu as déjà trompé ou été tenté de le faire ?", "Quel est le plus gros mensonge que tu aies dit à un(e) ex ?"],
+        ["Quelle position ou ambiance tu préfères ?", "Quel endroit improbable t'a déjà excité ?"],
+        ["Tu mates plus souvent en couple ou solo ?", "Quel est le truc le plus osé dans ton historique récent ?"],
+        ["Qui est ton ex que tu stalkes encore ?", "Tu as déjà couché avec quelqu'un dès le premier soir ?"],
+        ["Quel est ton plus gros turn-off chez un partenaire ?", "Quelle phrase te fait craquer direct ?"],
+        ["Tu as déjà eu un date juste pour le sexe ?", "Quel est le pire silence gênant après un baiser ?"],
+        ["Tu préfères dominer ou te faire dominer ?", "Quel est le gage le plus chaud qu'on t'ait demandé ?"],
+        ["Tu as déjà embrassé quelqu'un du même sexe ?", "Quel est ton plus gros regret amoureux ?"],
+        ["Combien de partenaires sexuels tu as eus environ ?", "Quel est l'âge de ton tout premier baiser ?"],
+        ["Tu as déjà filmé ou reçu une photo très osée ?", "Quel est le lieu le plus risqué où tu as embrassé ?"],
+        ["Quel est ton plus gros point faible physique ?", "Quel mensonge as-tu déjà dit pour éviter un date ?"]
       ]
     };
-
-    const usedQuestions = new Set();
 
     function secureRandomInt(maxExclusive) {
       if (maxExclusive <= 1) return 0;
@@ -911,9 +924,54 @@
       return Math.floor(Math.random() * maxExclusive);
     }
 
+    function loadUsedPairs() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(USED_PAIRS_KEY) || "[]");
+        return new Set(Array.isArray(raw) ? raw : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function saveUsedPairs(set) {
+      try {
+        localStorage.setItem(USED_PAIRS_KEY, JSON.stringify([...set]));
+      } catch (_) {}
+    }
+
+    let usedPairs = loadUsedPairs();
+
+    function pairKey(mode, reglo, imposteur) {
+      return `${mode}::${reglo}::${imposteur}`;
+    }
+
+    function pickUniqueQuestionPair(mode) {
+      const safeMode = QUESTION_BANK[mode] ? mode : "familial";
+      const pool = QUESTION_BANK[safeMode];
+      const available = pool
+        .map(([reglo, imposteur]) => ({ reglo, imposteur, key: pairKey(safeMode, reglo, imposteur) }))
+        .filter(item => !usedPairs.has(item.key));
+
+      if (available.length > 0) {
+        const picked = available[secureRandomInt(available.length)];
+        usedPairs.add(picked.key);
+        saveUsedPairs(usedPairs);
+        return { reglo: picked.reglo, imposteur: picked.imposteur };
+      }
+
+      // Reset uniquement le mode épuisé
+      pool.forEach(([reglo, imposteur]) => usedPairs.delete(pairKey(safeMode, reglo, imposteur)));
+      saveUsedPairs(usedPairs);
+
+      const picked = pool[secureRandomInt(pool.length)];
+      usedPairs.add(pairKey(safeMode, picked[0], picked[1]));
+      saveUsedPairs(usedPairs);
+      return { reglo: picked[0], imposteur: picked[1] };
+    }
+
     function roll200Wheel() {
-      const totalWeight = WHEEL_200_ITEMS.reduce((acc, item) => acc + item.weight, 0);
-      let r = secureRandomInt(totalWeight);
+      const total = WHEEL_200_ITEMS.reduce((sum, i) => sum + i.weight, 0);
+      let r = secureRandomInt(total);
       for (const item of WHEEL_200_ITEMS) {
         if (r < item.weight) return item;
         r -= item.weight;
@@ -921,160 +979,16 @@
       return WHEEL_200_ITEMS[0];
     }
 
-    // =========================================================
-    // INTÉGRATION GEMINI (QUESTIONS, ANTI-TRICHE, CHAT, ASSISTANT)
-    // =========================================================
-    function getGeminiApiKey() {
-      const inputVal = document.getElementById("geminiApiKeyInput").value.trim();
-      if (inputVal) {
-        try { localStorage.setItem(GEMINI_KEY_STORAGE, inputVal); } catch (_) {}
-        return inputVal;
-      }
-      try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
-    }
-
-    (function loadSavedGeminiKey() {
-      try {
-        const saved = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
-        if (saved) document.getElementById("geminiApiKeyInput").value = saved;
-      } catch (_) {}
-    })();
-
-    async function callGemini(systemInstruction, promptText) {
-      const apiKey = getGeminiApiKey();
-      if (!apiKey) return null;
-
-      try {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(GEMINI_MODEL)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            system_instruction: { parts: [{ text: systemInstruction }] },
-            contents: [{ role: "user", parts: [{ text: promptText }] }]
-          })
-        });
-        if (!resp.ok) return null;
-        const data = await resp.json();
-        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        return typeof candidateText === "string" ? candidateText.trim() : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    async function generateAiQuestionPair(mode) {
-      const geminiRaw = await callGemini(
-        "Tu es le maître du jeu familial 'Qui a menti ?'. Réponds UNIQUEMENT en JSON valide sans markdown : {\"reglo\":\"...\",\"imposteur\":\"...\"}. Les deux questions doivent être en français, courtes, naturelles et sur deux sujets différents.",
-        `Mode : ${mode}. Crée deux questions originales adaptées à ce mode.`
-      );
-
-      if (geminiRaw) {
-        try {
-          const cleanJson = geminiRaw.replace(/```json|```/g, "").trim();
-          const parsed = JSON.parse(cleanJson);
-          if (parsed.reglo && parsed.imposteur) {
-            const pair = {
-              reglo: String(parsed.reglo).slice(0, 120),
-              imposteur: String(parsed.imposteur).slice(0, 120)
-            };
-            const key = `${mode}|${pair.reglo}|${pair.imposteur}`;
-            if (!usedQuestions.has(key)) {
-              usedQuestions.add(key);
-              return pair;
-            }
-          }
-        } catch (_) {}
-      }
-
-      const pool = CURATED_PAIRS_BY_MODE[mode] || CURATED_PAIRS_BY_MODE.familial;
-      for (let i = 0; i < 20; i++) {
-        const pair = pool[secureRandomInt(pool.length)];
-        const key = `${mode}|${pair.reglo}|${pair.imposteur}`;
-        if (!usedQuestions.has(key)) {
-          usedQuestions.add(key);
-          return pair;
-        }
-      }
-      usedQuestions.clear();
-      return pool[0];
-    }
-
-    async function inspectAnswerAntiCheat(answerText, allAnswersMap, questionContext) {
-      const clean = (answerText || "").trim();
-      const flags = [];
-
-      if (clean.length <= 1 || /^(test|abc|aaa|zzz|\?|\.+)$/i.test(clean)) {
-        flags.push("réponse trop courte ou générique");
-      }
-
-      const lower = clean.toLowerCase();
-      const duplicateCount = Object.values(allAnswersMap).filter(v => (v || "").trim().toLowerCase() === lower).length;
-      if (duplicateCount >= 2 && clean.length > 4) {
-        flags.push("réponse identique à un autre joueur");
-      }
-
-      const aiVerdict = await callGemini(
-        "Tu vérifies l'anti-triche d'une réponse courte au jeu 'Qui a menti ?'. Réponds UNIQUEMENT par OK ou SUSPECT: raison courte en français.",
-        `Question : "${questionContext}" | Réponse : "${clean}"`
-      );
-      if (aiVerdict && /^SUSPECT\s*:/i.test(aiVerdict)) {
-        flags.push(aiVerdict.replace(/^SUSPECT\s*:/i, "").trim().slice(0, 70));
-      }
-
-      return {
-        clean,
-        suspicious: flags.length > 0,
-        reason: flags.join(" • ")
-      };
-    }
-
-    async function moderateChatMessage(text) {
+    function moderateChatLocal(text) {
       const clean = (text || "").trim().slice(0, 140);
-      const blockedPatterns = [/\b(con|connard|pute|merde|fdp|ntm|salope|idiot)\b/i];
-      let flagged = blockedPatterns.some(rx => rx.test(clean));
-      let note = flagged ? "⚠️ Signalé par l'IA (langage à garder familial)" : "";
-
-      if (!flagged && clean) {
-        const aiMod = await callGemini(
-          "Tu modères un chat familial. Réponds UNIQUEMENT par OK ou ALERTE: motif court.",
-          clean
-        );
-        if (aiMod && /^ALERTE\s*:/i.test(aiMod)) {
-          flagged = true;
-          note = "⚠️ " + aiMod.replace(/^ALERTE\s*:/i, "").trim().slice(0, 70);
-        }
-      }
-
-      return { clean, flagged, note };
-    }
-
-    async function answerAssistantQuestion(q) {
-      const aiReply = await callGemini(
-        "Tu es l'assistant du jeu 'Qui a menti ?'. Objectif : 15 points, scores négatifs actifs, roue à 200 % (tour gratuit toutes les 5 min ou -3 pts), fin auto du vote à 00:00. Réponds en français de façon claire et concise (max 2 phrases).",
-        q
-      );
-      if (aiReply) return aiReply.slice(0, 260);
-
-      const t = (q || "").toLowerCase();
-      if (t.includes("hard")) {
-        return "En mode Hard, les questions sont plus piégeuses : garde une réponse cohérente et explique ton raisonnement calmement.";
-      }
-      if (t.includes("roue") || t.includes("200") || t.includes("bouclier")) {
-        return "La roue à 200 % offre un tour gratuit toutes les 5 min (ou coûte 3 pts). Le Bouclier bloque une perte de points.";
-      }
-      if (t.includes("imposteur") || t.includes("bluff")) {
-        return "En Imposteur, donne une réponse réaliste et adaptable, puis reste sûr de toi pendant le débat.";
-      }
-      return "Objectif : 15 points (scores négatifs actifs). À la fin du chrono de débat (00:00), la manche passe automatiquement aux résultats.";
+      const blocked = /\b(connard|pute|fdp|ntm|salope)\b/i;
+      const flagged = blocked.test(clean);
+      return { clean, flagged, note: flagged ? "⚠️ Langage bloqué" : "" };
     }
 
     // =========================================================
-    // ÉTAT MULTI-TÉLÉPHONES (PEERJS), VOCAL & SALONS
+    // ÉTAT RÉSEAU & JEU
     // =========================================================
-    const PEER_PREFIX = "QUIAMENTI-FAM-V9-";
-    const KNOWN_ROOMS_KEY = "quiamenti_known_rooms_v1";
-
     let peer = null;
     let isHost = false;
     let roomCode = "";
@@ -1106,11 +1020,11 @@
       regloQuestion: "",
       impostorQuestion: "",
       answers: {},
-      answerFlags: {},
       votes: {},
       chat: [],
       lastOutcome: "",
-      winnerId: null
+      winnerId: null,
+      debateEndsAt: 0
     };
 
     let selectedVoteTarget = null;
@@ -1120,15 +1034,41 @@
     let debateInterval = null;
 
     function getModeLabel(mode) {
-      if (mode === "hard") return "Hard";
+      if (mode === "hard") return "Hard 18+";
       if (mode === "normal") return "Normal";
       return "Familial";
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = String(str ?? "");
+      return div.innerHTML;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("errorBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(showError._t);
+      showError._t = setTimeout(() => { box.style.display = "none"; }, 4500);
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let code = "";
+      for (let i = 0; i < 4; i++) code += chars[secureRandomInt(chars.length)];
+      return code;
     }
 
     function saveKnownRoom(code, mode) {
       try {
         const list = JSON.parse(localStorage.getItem(KNOWN_ROOMS_KEY) || "[]");
-        const filtered = list.filter(item => item.code !== code);
+        const filtered = list.filter(x => x.code !== code);
         filtered.unshift({ code, mode, updatedAt: Date.now() });
         localStorage.setItem(KNOWN_ROOMS_KEY, JSON.stringify(filtered.slice(0, 6)));
       } catch (_) {}
@@ -1139,10 +1079,7 @@
         const list = JSON.parse(localStorage.getItem(KNOWN_ROOMS_KEY) || "[]");
         const box = document.getElementById("knownRoomsBox");
         const container = document.getElementById("knownRoomsList");
-        if (!list.length) {
-          box.style.display = "none";
-          return;
-        }
+        if (!list.length) { box.style.display = "none"; return; }
         box.style.display = "block";
         container.innerHTML = "";
         list.forEach(item => {
@@ -1159,38 +1096,9 @@
       } catch (_) {}
     }
 
-    function showScreen(id) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(id).classList.add("active");
-    }
-
-    function showError(msg) {
-      const box = document.getElementById("errorBox");
-      box.textContent = msg;
-      box.style.display = "block";
-      setTimeout(() => { box.style.display = "none"; }, 4500);
-    }
-
-    function generateRoomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-      let code = "";
-      for (let i = 0; i < 4; i++) {
-        code += chars[secureRandomInt(chars.length)];
-      }
-      return code;
-    }
-
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
     function computeWinnerId(players) {
-      const contenders = players
-        .filter(p => p.score >= WIN_SCORE)
-        .sort((a, b) => b.score - a.score);
-      return contenders.length > 0 ? contenders[0].id : null;
+      const contenders = players.filter(p => p.score >= WIN_SCORE).sort((a, b) => b.score - a.score);
+      return contenders.length ? contenders[0].id : null;
     }
 
     function updateTopBar() {
@@ -1222,10 +1130,30 @@
         if (fiveMinSecondsLeft <= 0) {
           myFreeSpins += 1;
           fiveMinSecondsLeft = FIVE_MIN_SECONDS;
-          showError("🎡 +1 tour gratuit de roulette gagné (5 minutes écoulées) !");
+          showError("🎡 +1 tour gratuit de roulette gagné !");
         }
         updateTopBar();
       }, 1000);
+    }
+
+    function attachRemoteAudio(peerId, stream) {
+      let el = document.getElementById("audio_" + peerId);
+      if (!el) {
+        el = document.createElement("audio");
+        el.id = "audio_" + peerId;
+        el.autoplay = true;
+        el.playsInline = true;
+        document.body.appendChild(el);
+      }
+      el.srcObject = stream;
+    }
+
+    function bindPeerVoiceEvents(p) {
+      p.on("call", (call) => {
+        call.answer(localAudioStream || undefined);
+        call.on("stream", (remoteStream) => attachRemoteAudio(call.peer, remoteStream));
+        activeCalls[call.peer] = call;
+      });
     }
 
     async function toggleVoiceChat() {
@@ -1240,980 +1168,248 @@
         updateTopBar();
         return;
       }
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        return showError("Micro non disponible sur ce navigateur/contexte.");
+      if (!navigator.mediaDevices?.getUserMedia) {
+        return showError("Micro non disponible sur ce navigateur.");
       }
-
       try {
         localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
         voiceEnabled = true;
         updateTopBar();
-
-        const targetIds = isHost
-          ? Object.keys(guestConns)
-          : (hostConn ? [hostConn.peer] : []);
-
-        targetIds.forEach(targetPeerId => {
-          if (targetPeerId && targetPeerId !== myId) {
-            const call = peer.call(targetPeerId, localAudioStream);
+        const targets = isHost ? Object.keys(guestConns) : (hostConn ? [hostConn.peer] : []);
+        targets.forEach(targetId => {
+          if (targetId && targetId !== myId) {
+            const call = peer.call(targetId, localAudioStream);
             if (call) {
-              call.on("stream", (remoteStream) => attachRemoteAudio(targetPeerId, remoteStream));
-              activeCalls[targetPeerId] = call;
+              call.on("stream", s => attachRemoteAudio(targetId, s));
+              activeCalls[targetId] = call;
             }
           }
         });
       } catch (_) {
-        showError("Autorise l'accès au micro pour utiliser le chat vocal.");
+        showError("Autorise l'accès au micro.");
       }
     }
-
-    function attachRemoteAudio(peerId, stream) {
-      let audioEl = document.getElementById("audio_" + peerId);
-      if (!audioEl) {
-        audioEl = document.createElement("audio");
-        audioEl.id = "audio_" + peerId;
-        audioEl.autoplay = true;
-        audioEl.playsInline = true;
-        document.body.appendChild(audioEl);
-      }
-      audioEl.srcObject = stream;
-    }
-
-    function bindPeerVoiceEvents(p) {
-      p.on("call", (call) => {
-        call.answer(localAudioStream || undefined);
-        call.on("stream", (remoteStream) => attachRemoteAudio(call.peer, remoteStream));
-        activeCalls[call.peer] = call;
-      });
-    }
-
-    document.getElementById("btnToggleVoice").addEventListener("click", toggleVoiceChat);
 
     // =========================================================
-    // ROULETTE 200%
+    // SYNCHRONISATION HÔTE / INVITÉS
     // =========================================================
-    function applyPointDelta(player, delta) {
-      if (delta < 0 && player.shield) {
-        player.shield = false;
-        return `${player.name} a bloqué la perte de ${Math.abs(delta)} pt(s) grâce à son Bouclier !`;
-      }
-      player.score += delta;
-      return delta >= 0
-        ? `${player.name} gagne +${delta} pt(s)`
-        : `${player.name} perd ${Math.abs(delta)} pt(s) (score : ${player.score})`;
-    }
-
-    function refreshRoulettePanelUI() {
-      const panel = document.getElementById("roulettePanel");
-      if (!panel.classList.contains("active")) return;
-
-      const statusEl = document.getElementById("rouletteStatusText");
-      const spinBtn = document.getElementById("btnSpinWheel");
-
-      if (pendingWheelAction) {
-        statusEl.textContent = "Choisis ta cible ou ton rôle pour valider l'effet :";
-        spinBtn.textContent = "✅ Valider l'effet";
-        spinBtn.disabled = !selectedWheelChoice;
-        return;
-      }
-
-      if (myFreeSpins > 0) {
-        statusEl.textContent = `Tu as ${myFreeSpins} tour(s) gratuit(s) disponible(s).`;
-        spinBtn.textContent = "🎰 Utiliser 1 tour gratuit";
-        spinBtn.disabled = false;
-      } else {
-        statusEl.textContent = `Aucun tour gratuit. Coût : ${SPIN_COST_POINTS} points (scores négatifs autorisés).`;
-        spinBtn.textContent = `💸 Payer ${SPIN_COST_POINTS} points pour tourner`;
-        spinBtn.disabled = false;
-      }
-    }
-
-    document.getElementById("btnOpenRoulette").addEventListener("click", () => {
-      const panel = document.getElementById("roulettePanel");
-      const nextOpen = !panel.classList.contains("active");
-      panel.classList.toggle("active", nextOpen);
-      if (nextOpen) refreshRoulettePanelUI();
-    });
-
-    document.getElementById("btnCloseRoulette").addEventListener("click", () => {
-      document.getElementById("roulettePanel").classList.remove("active");
-    });
-
-    function renderWheelChoices(mode, playersList) {
-      const extraBox = document.getElementById("wheelExtraChoice");
-      const listEl = document.getElementById("wheelTargetList");
-      listEl.innerHTML = "";
-      extraBox.style.display = "block";
-
-      if (mode === "choose_role") {
-        const choices = [
-          { id: "reglo", label: "🟢 Devenir RÉGLO (prochaine manche)", tag: "Réglo" },
-          { id: "imposteur", label: "🔴 Devenir IMPOSTEUR (prochaine manche)", tag: "Imposteur" }
-        ];
-        choices.forEach(c => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "vote-btn choice-btn" + (selectedWheelChoice === c.id ? " selected" : "");
-          btn.innerHTML = `<span>${escapeHtml(c.label)}</span><span>${selectedWheelChoice === c.id ? "✓" : c.tag}</span>`;
-          btn.addEventListener("click", () => {
-            selectedWheelChoice = c.id;
-            renderWheelChoices(mode, playersList);
-            refreshRoulettePanelUI();
-          });
-          listEl.appendChild(btn);
-        });
-        return;
-      }
-
-      const targets = playersList.filter(p => p.id !== myId);
-      if (!targets.length) {
-        extraBox.style.display = "none";
-        pendingWheelAction = null;
-        return;
-      }
-
-      targets.forEach(p => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "vote-btn choice-btn" + (selectedWheelChoice === p.id ? " selected" : "");
-        const tag = mode === "force_impostor" ? "Imposteur" : (mode === "minus_4_target" ? "-4 pts" : "-2 pts");
-        btn.innerHTML = `<span>${escapeHtml(p.name)} (${p.score} pts)</span><span>${selectedWheelChoice === p.id ? "🎯" : tag}</span>`;
-        btn.addEventListener("click", () => {
-          selectedWheelChoice = p.id;
-          renderWheelChoices(mode, playersList);
-          refreshRoulettePanelUI();
-        });
-        listEl.appendChild(btn);
-      });
-    }
-
-    function executeHostWheelEffect(actorId, rewardId, targetOrRole) {
-      const actor = gameState.players.find(p => p.id === actorId);
-      if (!actor) return;
-
-      let summary = "";
-      if (rewardId === "plus_1") summary = applyPointDelta(actor, 1);
-      else if (rewardId === "plus_2") summary = applyPointDelta(actor, 2);
-      else if (rewardId === "jackpot_5") summary = applyPointDelta(actor, 5);
-      else if (rewardId === "nothing") summary = `Rien du tout pour ${actor.name}.`;
-      else if (rewardId === "shield") {
-        actor.shield = true;
-        summary = `${actor.name} équipe un Bouclier anti-coup bas !`;
-      } else if (rewardId === "free_spin") {
-        if (actorId === myId) {
-          myFreeSpins += 1;
-          updateTopBar();
-        } else if (guestConns[actorId] && guestConns[actorId].open) {
-          guestConns[actorId].send({ type: "GRANT_FREE_SPIN", count: 1 });
-        }
-        summary = `${actor.name} gagne +1 tour gratuit !`;
-      } else if (rewardId === "minus_2_target" || rewardId === "minus_4_target") {
-        const loss = rewardId === "minus_4_target" ? 4 : 2;
-        const target = gameState.players.find(p => p.id === targetOrRole && p.id !== actorId);
-        summary = target ? applyPointDelta(target, -loss) : `${actor.name} n'a pas ciblé de joueur.`;
-      } else if (rewardId === "force_impostor") {
-        const target = gameState.players.find(p => p.id === targetOrRole && p.id !== actorId);
-        if (target) {
-          forcedNextImpostorId = target.id;
-          summary = `⚡ ${target.name} sera Imposteur à la prochaine manche !`;
-        }
-      } else if (rewardId === "choose_role") {
-        if (targetOrRole === "imposteur" || targetOrRole === "reglo") {
-          chosenRoleForNextRound = { playerId: actorId, role: targetOrRole };
-          summary = `🎭 ${actor.name} a choisi son rôle pour la prochaine manche !`;
-        }
-      }
-
-      gameState.winnerId = computeWinnerId(gameState.players);
-      if (summary) showError("🎡 " + summary);
-      broadcastState();
-    }
-
-    document.getElementById("btnSpinWheel").addEventListener("click", () => {
-      const titleEl = document.getElementById("wheelOutcomeTitle");
-      const oddsEl = document.getElementById("wheelOutcomeOdds");
-      const extraBox = document.getElementById("wheelExtraChoice");
-
-      if (pendingWheelAction) {
-        if (!selectedWheelChoice) return;
-        const { reward } = pendingWheelAction;
-        const choice = selectedWheelChoice;
-        pendingWheelAction = null;
-        selectedWheelChoice = null;
-        extraBox.style.display = "none";
-
-        if (isHost) executeHostWheelEffect(myId, reward.id, choice);
-        else if (hostConn && hostConn.open) hostConn.send({ type: "WHEEL_EFFECT", rewardId: reward.id, targetOrRole: choice });
-        titleEl.textContent = "Effet appliqué !";
-        refreshRoulettePanelUI();
-        return;
-      }
-
-      if (myFreeSpins > 0) {
-        myFreeSpins -= 1;
-        updateTopBar();
-      } else {
-        if (isHost) {
-          const me = gameState.players.find(p => p.id === myId);
-          if (me) {
-            const msg = applyPointDelta(me, -SPIN_COST_POINTS);
-            gameState.winnerId = computeWinnerId(gameState.players);
-            showError("🎡 Tour payant : " + msg);
-            broadcastState();
-          }
-        } else if (hostConn && hostConn.open) {
-          hostConn.send({ type: "PAY_SPIN", cost: SPIN_COST_POINTS });
-        }
-      }
-
-      const spinBtn = document.getElementById("btnSpinWheel");
-      spinBtn.disabled = true;
-
-      let ticks = 0;
-      const anim = setInterval(() => {
-        const sample = WHEEL_200_ITEMS[secureRandomInt(WHEEL_200_ITEMS.length)];
-        titleEl.textContent = sample.label;
-        oddsEl.textContent = sample.oddsText;
-        ticks++;
-        if (ticks >= 14) {
-          clearInterval(anim);
-          const reward = roll200Wheel();
-          titleEl.textContent = reward.label;
-          oddsEl.textContent = reward.oddsText;
-
-          const needsTarget = ["minus_2_target", "minus_4_target", "force_impostor"].includes(reward.id);
-          const needsRole = reward.id === "choose_role";
-          const hasOtherPlayers = gameState.players.some(p => p.id !== myId);
-
-          if ((needsTarget && hasOtherPlayers) || needsRole) {
-            const mode = needsRole ? "choose_role" : reward.id;
-            pendingWheelAction = { reward, mode };
-            selectedWheelChoice = null;
-            renderWheelChoices(mode, gameState.players);
-            refreshRoulettePanelUI();
-          } else {
-            if (isHost) executeHostWheelEffect(myId, reward.id, null);
-            else if (hostConn && hostConn.open) hostConn.send({ type: "WHEEL_EFFECT", rewardId: reward.id, targetOrRole: null });
-            refreshRoulettePanelUI();
-          }
-        }
-      }, 85);
-    });
-
-    // =========================================================
-    // LOGIQUE CHEF DE PARTIE (HÔTE) & KICK JOUEUR
-    // =========================================================
-    function pickRandomImpostorId(players) {
-      if (forcedNextImpostorId && players.some(p => p.id === forcedNextImpostorId)) {
-        const forced = forcedNextImpostorId;
-        forcedNextImpostorId = null;
-        recentImpostorIds.push(forced);
-        return forced;
-      }
-      if (chosenRoleForNextRound && players.some(p => p.id === chosenRoleForNextRound.playerId)) {
-        const { playerId, role } = chosenRoleForNextRound;
-        chosenRoleForNextRound = null;
-        if (role === "imposteur") {
-          recentImpostorIds.push(playerId);
-          return playerId;
-        }
-        const others = players.filter(p => p.id !== playerId);
-        if (others.length > 0) {
-          const chosen = others[secureRandomInt(others.length)];
-          recentImpostorIds.push(chosen.id);
-          return chosen.id;
-        }
-      }
-      if (!players.length) return null;
-      const lastId = recentImpostorIds[recentImpostorIds.length - 1];
-      let pool = players.filter(p => p.id !== lastId);
-      if (!pool.length) pool = players;
-      const chosen = pool[secureRandomInt(pool.length)];
-      recentImpostorIds.push(chosen.id);
-      if (recentImpostorIds.length > Math.max(2, players.length)) recentImpostorIds.shift();
-      return chosen.id;
-    }
-
-    function kickPlayer(targetId) {
-      if (!isHost || targetId === myId) return;
-      const conn = guestConns[targetId];
-      if (conn && conn.open) {
-        conn.send({ type: "KICKED", message: "Le chef de partie t'a retiré du salon." });
-        conn.close();
-      }
-      removePlayerFromGame(targetId);
-    }
-
-    function removePlayerFromGame(peerId) {
-      delete guestConns[peerId];
-      delete pendingJoinConns[peerId];
-      delete gameState.answers[peerId];
-      delete gameState.answerFlags[peerId];
-      delete gameState.votes[peerId];
-      gameState.joinRequests = gameState.joinRequests.filter(r => r.id !== peerId);
-      gameState.players = gameState.players.filter(p => p.id !== peerId);
-
-      if (gameState.phase === "round") checkAllAnswersIn();
-      else if (gameState.phase === "vote") checkAllVotesIn();
-      else broadcastState();
-    }
-
-    document.getElementById("btnCreateRoom").addEventListener("click", () => {
-      const name = document.getElementById("playerNameInput").value.trim();
-      const mode = document.getElementById("gameModeSelect").value;
-      if (!name) return showError("Entre ton prénom avant de créer la partie !");
-
-      getGeminiApiKey();
-      myName = name;
-      isHost = true;
-      roomCode = generateRoomCode();
-      gameState.mode = mode;
-      recentImpostorIds = [];
-
-      document.getElementById("btnCreateRoom").disabled = true;
-      document.getElementById("btnCreateRoom").textContent = "Création du salon...";
-
-      peer = new Peer(PEER_PREFIX + roomCode);
-      bindPeerVoiceEvents(peer);
-
-      peer.on("open", (id) => {
-        myId = id;
-        gameState.players = [{ id: myId, name: myName, score: 0, isHost: true, shield: false }];
-        saveKnownRoom(roomCode, mode);
-        document.getElementById("displayRoomCode").textContent = roomCode;
-        document.getElementById("hostControls").style.display = "block";
-        startFiveMinSpinTimer();
-        updateTopBar();
-        showScreen("screenLobby");
-        renderLobby();
-      });
-
-      peer.on("connection", (conn) => {
-        conn.on("data", (data) => handleClientMessage(conn, data));
-        conn.on("close", () => removePlayerFromGame(conn.peer));
-        conn.on("error", () => removePlayerFromGame(conn.peer));
-      });
-
-      peer.on("error", () => {
-        document.getElementById("btnCreateRoom").disabled = false;
-        document.getElementById("btnCreateRoom").textContent = "Créer une partie (Chef)";
-        showError("Erreur de connexion réseau. Réessaie !");
-      });
-    });
-
-    async function handleClientMessage(conn, data) {
-      if (data.type === "JOIN_REQUEST") {
-        if (gameState.players.length >= MAX_PLAYERS) {
-          conn.send({ type: "ERROR", message: `Le salon est complet (${MAX_PLAYERS} joueurs max) !` });
-          return;
-        }
-        const cleanName = (data.name || "Joueur").slice(0, 16);
-        pendingJoinConns[conn.peer] = { conn, name: cleanName };
-        if (!gameState.joinRequests.some(r => r.id === conn.peer)) {
-          gameState.joinRequests.push({ id: conn.peer, name: cleanName });
-        }
-        broadcastState();
-      }
-
-      if (data.type === "SUBMIT_ANSWER" && gameState.phase === "round") {
-        const qCtx = conn.peer === gameState.impostorId ? gameState.impostorQuestion : gameState.regloQuestion;
-        const check = await inspectAnswerAntiCheat(data.answer, gameState.answers, qCtx);
-        gameState.answers[conn.peer] = check.clean || "...";
-        gameState.answerFlags[conn.peer] = check.suspicious ? check.reason : "";
-        checkAllAnswersIn();
-      }
-
-      if (data.type === "SUBMIT_VOTE" && gameState.phase === "vote") {
-        gameState.votes[conn.peer] = data.targetId;
-        checkAllVotesIn();
-      }
-
-      if (data.type === "CHAT_MSG") {
-        const sender = gameState.players.find(p => p.id === conn.peer);
-        if (!sender) return;
-        const mod = await moderateChatMessage(data.text);
-        if (!mod.clean) return;
-        gameState.chat.push({
-          author: sender.name,
-          text: mod.clean,
-          flagged: mod.flagged,
-          note: mod.note
-        });
-        gameState.chat = gameState.chat.slice(-40);
-        broadcastState();
-      }
-
-      if (data.type === "PAY_SPIN") {
-        const p = gameState.players.find(pl => pl.id === conn.peer);
-        if (p) {
-          const msg = applyPointDelta(p, -(data.cost || SPIN_COST_POINTS));
-          gameState.winnerId = computeWinnerId(gameState.players);
-          showError("🎡 " + msg);
-          broadcastState();
-        }
-      }
-
-      if (data.type === "WHEEL_EFFECT") {
-        executeHostWheelEffect(conn.peer, data.rewardId, data.targetOrRole);
-      }
-    }
-
-    function approveJoinRequest(peerId) {
-      const entry = pendingJoinConns[peerId];
-      gameState.joinRequests = gameState.joinRequests.filter(r => r.id !== peerId);
-      if (!entry || !entry.conn || !entry.conn.open) {
-        delete pendingJoinConns[peerId];
-        return broadcastState();
-      }
-      if (gameState.players.length >= MAX_PLAYERS) {
-        entry.conn.send({ type: "ERROR", message: "Salon complet." });
-        delete pendingJoinConns[peerId];
-        return broadcastState();
-      }
-      guestConns[peerId] = entry.conn;
-      delete pendingJoinConns[peerId];
-      gameState.players.push({ id: peerId, name: entry.name, score: 0, isHost: false, shield: false });
-      entry.conn.send({ type: "JOIN_APPROVED" });
-      broadcastState();
-    }
-
-    function rejectJoinRequest(peerId) {
-      const entry = pendingJoinConns[peerId];
-      gameState.joinRequests = gameState.joinRequests.filter(r => r.id !== peerId);
-      if (entry && entry.conn && entry.conn.open) {
-        entry.conn.send({ type: "ERROR", message: "Le chef n'a pas accepté ta demande." });
-      }
-      delete pendingJoinConns[peerId];
-      broadcastState();
-    }
-
-    function broadcastState() {
-      applyStateToUI(gameState);
-      Object.entries(guestConns).forEach(([peerId, conn]) => {
-        if (conn && conn.open) {
-          conn.send({ type: "STATE", state: buildSafeStateForPlayer(peerId) });
-        }
-      });
-    }
-
-    function buildSafeStateForPlayer(playerId) {
-      const isImp = playerId === gameState.impostorId;
+    function publicStateSnapshot() {
       return {
         mode: gameState.mode,
         phase: gameState.phase,
         round: gameState.round,
         players: gameState.players,
         joinRequests: isHost ? gameState.joinRequests : [],
-        isImpostor: isImp,
-        myQuestion: gameState.phase === "lobby" ? "" : (isImp ? gameState.impostorQuestion : gameState.regloQuestion),
-        regloQuestion: (gameState.phase === "vote" || gameState.phase === "results") ? gameState.regloQuestion : "",
-        impostorQuestion: gameState.phase === "results" ? gameState.impostorQuestion : "",
         impostorId: gameState.phase === "results" ? gameState.impostorId : null,
-        answersCount: Object.keys(gameState.answers).length,
-        hasAnswered: Boolean(gameState.answers[playerId]),
-        answers: (gameState.phase === "vote" || gameState.phase === "results") ? gameState.answers : {},
-        answerFlags: (gameState.phase === "vote" || gameState.phase === "results") ? gameState.answerFlags : {},
+        regloQuestion: gameState.phase === "lobby" ? "" : gameState.regloQuestion,
+        impostorQuestion: gameState.phase === "results" ? gameState.impostorQuestion : "",
+        answers: gameState.answers,
         votesCount: Object.keys(gameState.votes).length,
-        hasVoted: Boolean(gameState.votes[playerId]),
         chat: gameState.chat,
         lastOutcome: gameState.lastOutcome,
-        winnerId: gameState.winnerId
+        winnerId: gameState.winnerId,
+        debateEndsAt: gameState.debateEndsAt
       };
     }
 
-    async function startNewRound() {
-      if (gameState.players.length < MIN_PLAYERS) {
-        return showError(`Il faut au moins ${MIN_PLAYERS} joueurs pour lancer une partie !`);
-      }
-      const pair = await generateAiQuestionPair(gameState.mode);
-      const chosenImpostorId = pickRandomImpostorId(gameState.players);
-
-      gameState.phase = "round";
-      gameState.round += 1;
-      gameState.impostorId = chosenImpostorId;
-      gameState.regloQuestion = pair.reglo;
-      gameState.impostorQuestion = pair.imposteur;
-      gameState.answers = {};
-      gameState.answerFlags = {};
-      gameState.votes = {};
-      gameState.lastOutcome = "";
-      gameState.winnerId = computeWinnerId(gameState.players);
-
-      broadcastState();
-    }
-
-    function resetGameScores() {
-      gameState.players.forEach(p => { p.score = 0; p.shield = false; });
-      recentImpostorIds = [];
-      forcedNextImpostorId = null;
-      chosenRoleForNextRound = null;
-      startNewRound();
-    }
-
-    document.getElementById("btnStartGame").addEventListener("click", startNewRound);
-    document.getElementById("btnNextRound").addEventListener("click", startNewRound);
-    document.getElementById("btnResetGame").addEventListener("click", resetGameScores);
-
-    function checkAllAnswersIn() {
-      if (gameState.players.length > 0 && Object.keys(gameState.answers).length >= gameState.players.length) {
-        gameState.phase = "vote";
-      }
-      broadcastState();
-    }
-
-    function finalizeVoteRound() {
-      const voteCounts = {};
-      Object.values(gameState.votes).forEach(targetId => {
-        voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
+    function broadcastState() {
+      if (!isHost) return;
+      const snap = publicStateSnapshot();
+      Object.values(guestConns).forEach(conn => {
+        if (conn?.open) conn.send({ type: "STATE_SYNC", state: snap });
       });
+      renderFromState(snap);
+    }
 
-      let maxVotes = 0;
-      let topTargets = [];
-      Object.entries(voteCounts).forEach(([id, count]) => {
-        if (count > maxVotes) {
-          maxVotes = count;
-          topTargets = [id];
-        } else if (count === maxVotes) {
-          topTargets.push(id);
-        }
-      });
+    function sendPrivateRoundInfo(playerId) {
+      if (!isHost) return;
+      const isImp = playerId === gameState.impostorId;
+      const payload = {
+        type: "PRIVATE_ROUND",
+        round: gameState.round,
+        role: isImp ? "imposteur" : "reglo",
+        question: isImp ? gameState.impostorQuestion : gameState.regloQuestion
+      };
+      if (playerId === myId) {
+        applyPrivateRound(payload);
+      } else if (guestConns[playerId]?.open) {
+        guestConns[playerId].send(payload);
+      }
+    }
 
-      const impostorCaught = topTargets.length === 1 && topTargets[0] === gameState.impostorId;
+    let myPrivateRound = { round: 0, role: "reglo", question: "" };
 
-      if (impostorCaught) {
-        gameState.players.forEach(p => {
-          if (p.id !== gameState.impostorId) {
-            p.score += (gameState.votes[p.id] === gameState.impostorId) ? 2 : 1;
-          }
-        });
-        gameState.lastOutcome = "🕵️ Démasqué ! Les Réglo ont grillé sa fausse piste.";
+    function applyPrivateRound(payload) {
+      myPrivateRound = payload;
+      const box = document.getElementById("rouletteBox");
+      const text = document.getElementById("rouletteText");
+      const hint = document.getElementById("rouletteHint");
+      const qArea = document.getElementById("questionArea");
+      const qText = document.getElementById("myQuestionText");
+
+      box.classList.remove("is-reglo", "is-imposteur");
+      text.classList.remove("role-reglo", "role-imposteur");
+
+      if (payload.role === "imposteur") {
+        box.classList.add("is-imposteur");
+        text.classList.add("role-imposteur");
+        text.textContent = "IMPOSTEUR";
+        hint.textContent = "Bluffe sans te faire griller !";
       } else {
-        gameState.players.forEach(p => {
-          if (p.id === gameState.impostorId) p.score += 3;
-        });
-        gameState.lastOutcome = "🎭 Bluff parfait ! L'imposteur marque +3 pts.";
+        box.classList.add("is-reglo");
+        text.classList.add("role-reglo");
+        text.textContent = "RÉGLO";
+        hint.textContent = "Tu as la vraie question.";
       }
-
-      gameState.winnerId = computeWinnerId(gameState.players);
-      gameState.phase = "results";
-      broadcastState();
+      qText.textContent = payload.question;
+      qArea.style.display = "block";
     }
-
-    function checkAllVotesIn() {
-      if (gameState.players.length > 0 && Object.keys(gameState.votes).length >= gameState.players.length) {
-        finalizeVoteRound();
-      } else {
-        broadcastState();
-      }
-    }
-
-    document.getElementById("btnForceVote").addEventListener("click", () => {
-      if (isHost && gameState.phase === "vote") finalizeVoteRound();
-    });
 
     // =========================================================
-    // RECHERCHE DE SALONS & CONNEXION INVITÉ
+    // RENDU UI
     // =========================================================
-    document.getElementById("btnScanRooms").addEventListener("click", () => {
-      renderKnownRooms();
-      showError("🔍 Recherche terminée : entre un code à 4 lettres ou choisis un salon récent.");
-    });
+    function renderFromState(snap) {
+      gameState.mode = snap.mode;
+      gameState.phase = snap.phase;
+      gameState.round = snap.round;
+      gameState.players = snap.players || [];
+      gameState.joinRequests = snap.joinRequests || [];
+      gameState.answers = snap.answers || {};
+      gameState.chat = snap.chat || [];
+      gameState.lastOutcome = snap.lastOutcome || "";
+      gameState.winnerId = snap.winnerId || null;
+      gameState.debateEndsAt = snap.debateEndsAt || 0;
+      if (snap.impostorId) gameState.impostorId = snap.impostorId;
+      if (snap.regloQuestion) gameState.regloQuestion = snap.regloQuestion;
+      if (snap.impostorQuestion) gameState.impostorQuestion = snap.impostorQuestion;
 
-    document.getElementById("btnCopyCode").addEventListener("click", () => {
-      if (!roomCode) return;
-      navigator.clipboard?.writeText(roomCode).catch(() => {});
-      showError(`Code ${roomCode} copié !`);
-    });
-
-    document.getElementById("btnCopyLink").addEventListener("click", () => {
-      if (!roomCode) return;
-      const url = new URL(window.location.href);
-      url.searchParams.set("room", roomCode);
-      navigator.clipboard?.writeText(url.toString()).catch(() => {});
-      showError("Lien d'invitation copié !");
-    });
-
-    document.getElementById("btnJoinRoom").addEventListener("click", () => {
-      const name = document.getElementById("playerNameInput").value.trim();
-      const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
-
-      if (!name) return showError("Entre ton prénom !");
-      if (code.length !== 4) return showError("Entre le code à 4 lettres du chef de partie !");
-
-      getGeminiApiKey();
-      myName = name;
-      isHost = false;
-      roomCode = code;
-
-      document.getElementById("btnJoinRoom").disabled = true;
-      document.getElementById("btnJoinRoom").textContent = "Demande...";
-
-      peer = new Peer();
-      bindPeerVoiceEvents(peer);
-
-      peer.on("open", (id) => {
-        myId = id;
-        hostConn = peer.connect(PEER_PREFIX + roomCode);
-
-        hostConn.on("open", () => {
-          hostConn.send({ type: "JOIN_REQUEST", name: myName });
-          showError("🚪 Demande envoyée au chef de partie...");
-        });
-
-        hostConn.on("data", (data) => {
-          if (data.type === "ERROR") {
-            showError(data.message);
-            document.getElementById("btnJoinRoom").disabled = false;
-            document.getElementById("btnJoinRoom").textContent = "Rejoindre / Demander accès";
-          }
-          if (data.type === "KICKED") {
-            showError(data.message || "Tu as été retiré du salon.");
-            myId = "";
-            roomCode = "";
-            updateTopBar();
-            showScreen("screenHome");
-          }
-          if (data.type === "JOIN_APPROVED") {
-            saveKnownRoom(roomCode, gameState.mode);
-            document.getElementById("displayRoomCode").textContent = roomCode;
-            document.getElementById("guestWaitMsg").style.display = "block";
-            startFiveMinSpinTimer();
-            updateTopBar();
-            showScreen("screenLobby");
-          }
-          if (data.type === "GRANT_FREE_SPIN") {
-            myFreeSpins += (data.count || 1);
-            updateTopBar();
-          }
-          if (data.type === "STATE") {
-            applyStateToUI(data.state);
-          }
-        });
-
-        hostConn.on("close", () => {
-          showError("Connexion fermée avec le salon.");
-          myId = "";
-          roomCode = "";
-          updateTopBar();
-          showScreen("screenHome");
-        });
-      });
-
-      peer.on("error", () => {
-        document.getElementById("btnJoinRoom").disabled = false;
-        document.getElementById("btnJoinRoom").textContent = "Rejoindre / Demander accès";
-        showError("Salon introuvable. Vérifie le code à 4 lettres !");
-      });
-    });
-
-    // =========================================================
-    // RENDU DES ÉCRANS, CHAT, ASSISTANT & CHRONO VOTE
-    // =========================================================
-    let lastRenderedRound = 0;
-    let lastRenderedPhase = "";
-
-    function setPrivacyMask(masked) {
-      isScreenMasked = masked;
-      const shield = document.getElementById("privacyShield");
-      const secret = document.getElementById("secretContainer");
-      const btn = document.getElementById("btnTogglePrivacy");
-      if (isScreenMasked) {
-        secret.style.display = "none";
-        shield.classList.add("active");
-        btn.textContent = "👁️ Afficher";
-      } else {
-        shield.classList.remove("active");
-        secret.style.display = "block";
-        btn.textContent = "🙈 Masquer";
-      }
-    }
-
-    document.getElementById("btnTogglePrivacy").addEventListener("click", () => {
-      setPrivacyMask(!isScreenMasked);
-    });
-
-    function startDebateTimer() {
-      clearInterval(debateInterval);
-      let secondsLeft = DEBATE_SECONDS;
-      const el = document.getElementById("debateTimerText");
-      el.textContent = "01:30";
-      debateInterval = setInterval(() => {
-        secondsLeft--;
-        if (secondsLeft <= 0) {
-          clearInterval(debateInterval);
-          el.textContent = "00:00";
-          if (isHost && gameState.phase === "vote") {
-            finalizeVoteRound();
-          }
-          return;
-        }
-        const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-        const s = String(secondsLeft % 60).padStart(2, "0");
-        el.textContent = `${m}:${s}`;
-      }, 1000);
-    }
-
-    function renderChatList(messages) {
-      const box = document.getElementById("chatMessagesList");
-      box.innerHTML = "";
-      (messages || []).forEach(m => {
-        const div = document.createElement("div");
-        div.className = "chat-msg" + (m.flagged ? " ai-flag" : "");
-        div.innerHTML = `<strong>${escapeHtml(m.author)} :</strong> ${escapeHtml(m.text)}${m.note ? `<div style="font-size:0.72rem; color:#fda4af; margin-top:2px;">${escapeHtml(m.note)}</div>` : ""}`;
-        box.appendChild(div);
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function applyStateToUI(rawState) {
-      const state = isHost ? buildSafeStateForPlayer(myId) : rawState;
-      gameState.mode = state.mode || gameState.mode;
       updateTopBar();
-      refreshRoulettePanelUI();
-      renderChatList(state.chat || []);
+      renderChat();
 
-      if (state.phase === "lobby") {
+      if (snap.phase === "lobby") {
         clearInterval(debateInterval);
         showScreen("screenLobby");
-        renderLobby(state.players, state.joinRequests || []);
-      }
-
-      if (state.phase === "round") {
+        renderLobby();
+      } else if (snap.phase === "round") {
         clearInterval(debateInterval);
         showScreen("screenRound");
-        document.getElementById("roundCounterPill").textContent = `Manche ${state.round} • ${WIN_SCORE} pts (${getModeLabel(state.mode)})`;
-
-        if (lastRenderedRound !== state.round || lastRenderedPhase !== "round") {
-          lastRenderedRound = state.round;
-          lastRenderedPhase = "round";
-          selectedVoteTarget = null;
-          setPrivacyMask(false);
-          document.getElementById("myAnswerInput").value = "";
-          runRoleRoulette(state.isImpostor, state.myQuestion);
-        }
-
-        if (state.hasAnswered) {
-          document.getElementById("answerInputZone").style.display = "none";
-          document.getElementById("answerSentZone").style.display = "block";
-          document.getElementById("answersProgressText").textContent =
-            `${state.answersCount} / ${state.players.length} joueurs ont répondu...`;
-        } else {
-          document.getElementById("answerInputZone").style.display = "block";
-          document.getElementById("answerSentZone").style.display = "none";
-        }
-      }
-
-      if (state.phase === "vote") {
+        document.getElementById("roundCounterPill").textContent = `Manche ${snap.round} • ${WIN_SCORE} pts`;
+        const alreadyAnswered = Boolean(gameState.answers[myId]);
+        document.getElementById("answerInputZone").style.display = alreadyAnswered ? "none" : "block";
+        document.getElementById("answerSentZone").style.display = alreadyAnswered ? "block" : "none";
+        const count = Object.keys(gameState.answers).length;
+        document.getElementById("answersProgressText").textContent = `${count} / ${gameState.players.length} réponses reçues`;
+      } else if (snap.phase === "vote") {
         showScreen("screenVote");
-        setPrivacyMask(false);
-        document.getElementById("btnForceVote").style.display = isHost ? "inline-flex" : "none";
-
-        if (lastRenderedPhase !== "vote") {
-          lastRenderedPhase = "vote";
-          startDebateTimer();
-        }
-        document.getElementById("officialQuestionText").textContent = state.regloQuestion;
-
-        const answersList = document.getElementById("allAnswersList");
-        answersList.innerHTML = "";
-        state.players.forEach(p => {
-          const ans = (state.answers && state.answers[p.id]) || "...";
-          const flag = (state.answerFlags && state.answerFlags[p.id]) || "";
-          const div = document.createElement("div");
-          div.className = "answer-card";
-          div.innerHTML = `
-            <div class="answer-author">${escapeHtml(p.name)}</div>
-            <div class="answer-val">« ${escapeHtml(ans)} »</div>
-            ${flag ? `<div style="font-size:0.72rem; color:#fcd34d; margin-top:3px;">🛡️ IA : ${escapeHtml(flag)}</div>` : ""}
-          `;
-          answersList.appendChild(div);
-        });
-
-        if (state.hasVoted) {
-          document.getElementById("voteArea").style.display = "none";
-          document.getElementById("voteSentZone").style.display = "block";
-          document.getElementById("votesProgressText").textContent =
-            `${state.votesCount} / ${state.players.length} votes enregistrés (fin auto à 00:00).`;
-        } else {
-          document.getElementById("voteArea").style.display = "block";
-          document.getElementById("voteSentZone").style.display = "none";
-          renderVoteButtons(state.players);
-        }
-      }
-
-      if (state.phase === "results") {
+        renderVoteScreen(snap);
+      } else if (snap.phase === "results") {
         clearInterval(debateInterval);
-        lastRenderedPhase = "results";
         showScreen("screenResults");
-
-        const imp = state.players.find(p => p.id === state.impostorId);
-        document.getElementById("revealImpostorName").textContent = imp ? imp.name : "Inconnu";
-        document.getElementById("revealOutcomeText").textContent = state.lastOutcome;
-        document.getElementById("revealRegloQ").textContent = state.regloQuestion;
-        document.getElementById("revealImpostorQ").textContent = state.impostorQuestion;
-
-        const winner = state.winnerId ? state.players.find(p => p.id === state.winnerId) : null;
-        const winBanner = document.getElementById("winnerBanner");
-        if (winner) {
-          winBanner.style.display = "block";
-          document.getElementById("winnerNameText").textContent = winner.name;
-          document.getElementById("winnerSubtitleText").textContent =
-            `${winner.score} points — Victoire à ${WIN_SCORE} points !`;
-        } else {
-          winBanner.style.display = "none";
-        }
-
-        const sorted = [...state.players].sort((a, b) => b.score - a.score);
-        const sb = document.getElementById("scoreBoardList");
-        sb.innerHTML = "";
-        sorted.forEach((p, idx) => {
-          const li = document.createElement("li");
-          li.className = "player-item";
-          const kickBtn = (isHost && p.id !== myId)
-            ? `<button type="button" class="btn btn-danger btn-sm" data-kick="${escapeHtml(p.id)}">✕</button>`
-            : "";
-          li.innerHTML = `
-            <span class="player-name">
-              ${idx === 0 ? "🏆 " : ""}${escapeHtml(p.name)}
-              ${p.shield ? '<span class="shield-tag">🛡️</span>' : ""}
-            </span>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-weight:800; color:${p.score >= WIN_SCORE ? "var(--gold)" : (p.score < 0 ? "var(--imposteur)" : "#a5b4fc")};">${p.score} / ${WIN_SCORE} pts</span>
-              ${kickBtn}
-            </div>
-          `;
-          sb.appendChild(li);
-        });
-
-        sb.querySelectorAll("[data-kick]").forEach(btn => {
-          btn.addEventListener("click", () => kickPlayer(btn.getAttribute("data-kick")));
-        });
-
-        document.getElementById("hostNextControls").style.display = isHost ? "block" : "none";
-        document.getElementById("btnResetGame").style.display = (isHost && winner) ? "flex" : "none";
-        document.getElementById("guestNextWaitMsg").style.display = isHost ? "none" : "block";
+        renderResults(snap);
       }
     }
 
-    function renderLobby(playersList = gameState.players, requestsList = gameState.joinRequests) {
+    function renderLobby() {
+      document.getElementById("displayRoomCode").textContent = roomCode;
       document.getElementById("lobbyModeName").textContent = getModeLabel(gameState.mode);
-      document.getElementById("playerCountPill").textContent = `${playersList.length} / ${MAX_PLAYERS}`;
+      document.getElementById("playerCountPill").textContent = `${gameState.players.length} / ${MAX_PLAYERS}`;
+
+      const list = document.getElementById("lobbyPlayerList");
+      list.innerHTML = "";
+      gameState.players.forEach(p => {
+        const li = document.createElement("li");
+        li.className = "player-item";
+        li.innerHTML = `
+          <span class="player-name">
+            ${escapeHtml(p.name)}
+            ${p.isHost ? '<span class="crown">Chef</span>' : ''}
+            ${p.shield ? '<span class="shield-tag">🛡️</span>' : ''}
+          </span>
+          <span class="status-pill">${p.score} pts</span>
+        `;
+        list.appendChild(li);
+      });
 
       const reqBox = document.getElementById("hostJoinRequestsBox");
       const reqList = document.getElementById("joinRequestsList");
-      if (isHost && requestsList.length > 0) {
+      if (isHost && gameState.joinRequests.length > 0) {
         reqBox.style.display = "block";
         reqList.innerHTML = "";
-        requestsList.forEach(r => {
+        gameState.joinRequests.forEach(req => {
           const row = document.createElement("div");
           row.className = "player-item";
           row.innerHTML = `
-            <span class="player-name">${escapeHtml(r.name)}</span>
+            <span class="player-name">${escapeHtml(req.name)}</span>
             <div style="display:flex; gap:6px;">
-              <button type="button" class="btn btn-success btn-sm" data-approve="${escapeHtml(r.id)}">Accepter</button>
-              <button type="button" class="btn btn-danger btn-sm" data-reject="${escapeHtml(r.id)}">Refuser</button>
+              <button class="btn btn-success btn-sm" type="button">Accepter</button>
+              <button class="btn btn-danger btn-sm" type="button">Refuser</button>
             </div>
           `;
+          const [btnOk, btnNo] = row.querySelectorAll("button");
+          btnOk.addEventListener("click", () => handleJoinDecision(req.id, true));
+          btnNo.addEventListener("click", () => handleJoinDecision(req.id, false));
           reqList.appendChild(row);
         });
-        reqList.querySelectorAll("[data-approve]").forEach(b => b.addEventListener("click", () => approveJoinRequest(b.getAttribute("data-approve"))));
-        reqList.querySelectorAll("[data-reject]").forEach(b => b.addEventListener("click", () => rejectJoinRequest(b.getAttribute("data-reject"))));
       } else {
         reqBox.style.display = "none";
       }
 
-      const ul = document.getElementById("lobbyPlayerList");
-      ul.innerHTML = "";
-      playersList.forEach(p => {
-        const li = document.createElement("li");
-        li.className = "player-item";
-        const kickBtn = (isHost && !p.isHost)
-          ? `<button type="button" class="btn btn-danger btn-sm" data-kick="${escapeHtml(p.id)}">Retirer</button>`
-          : "";
-        li.innerHTML = `
-          <span class="player-name">${escapeHtml(p.name)}</span>
-          <div style="display:flex; align-items:center; gap:6px;">
-            ${p.isHost ? '<span class="crown">👑 Chef</span>' : '<span style="color:var(--reglo); font-size:0.78rem; font-weight:700;">Prêt</span>'}
-            ${kickBtn}
-          </div>
+      document.getElementById("hostControls").style.display = isHost ? "block" : "none";
+      document.getElementById("guestWaitMsg").style.display = isHost ? "none" : "block";
+
+      const startBtn = document.getElementById("btnStartGame");
+      if (gameState.players.length >= MIN_PLAYERS) {
+        startBtn.disabled = false;
+        startBtn.textContent = "Lancer la partie";
+      } else {
+        startBtn.disabled = true;
+        startBtn.textContent = `En attente d'au moins ${MIN_PLAYERS} joueurs...`;
+      }
+    }
+
+    function renderVoteScreen(snap) {
+      document.getElementById("officialQuestionText").textContent = snap.regloQuestion || "";
+      document.getElementById("btnForceVote").style.display = isHost ? "inline-flex" : "none";
+
+      const answersEl = document.getElementById("allAnswersList");
+      answersEl.innerHTML = "";
+      snap.players.forEach(p => {
+        const ans = snap.answers?.[p.id];
+        if (!ans) return;
+        const card = document.createElement("div");
+        card.className = "answer-card";
+        card.innerHTML = `
+          <div class="answer-author">${escapeHtml(p.name)}</div>
+          <div class="answer-val">${escapeHtml(ans)}</div>
         `;
-        ul.appendChild(li);
+        answersEl.appendChild(card);
       });
 
-      ul.querySelectorAll("[data-kick]").forEach(btn => {
-        btn.addEventListener("click", () => kickPlayer(btn.getAttribute("data-kick")));
-      });
+      const hasVoted = isHost ? Boolean(gameState.votes[myId]) : (document.getElementById("voteSentZone").style.display === "block");
+      document.getElementById("voteArea").style.display = hasVoted ? "none" : "block";
+      document.getElementById("voteSentZone").style.display = hasVoted ? "block" : "none";
+      document.getElementById("votesProgressText").textContent = `${snap.votesCount || 0} / ${snap.players.length} votes enregistrés`;
 
-      if (isHost) {
-        const btn = document.getElementById("btnStartGame");
-        const ok = playersList.length >= MIN_PLAYERS && playersList.length <= MAX_PLAYERS;
-        btn.disabled = !ok;
-        btn.textContent = ok
-          ? `Lancer la partie (${playersList.length} joueurs)`
-          : `En attente d'au moins ${MIN_PLAYERS} joueurs...`;
-      }
+      renderVoteButtons(snap.players);
+      startDebateCountdown(snap.debateEndsAt);
     }
 
-    function runRoleRoulette(isImpostor, questionText) {
-      const rBox = document.getElementById("rouletteBox");
-      const rText = document.getElementById("rouletteText");
-      const rHint = document.getElementById("rouletteHint");
-      const qArea = document.getElementById("questionArea");
-
-      qArea.style.display = "none";
-      rBox.className = "roulette-box";
-      rHint.textContent = "Tirage imprévisible de ton rôle...";
-
-      const words = ["RÉGLO", "IMPOSTEUR", "RÉGLO", "IMPOSTEUR"];
-      let step = secureRandomInt(words.length);
-
-      const interval = setInterval(() => {
-        const w = words[step % words.length];
-        rText.textContent = w;
-        rText.className = "roulette-text " + (w === "IMPOSTEUR" ? "role-imposteur" : "role-reglo");
-        step += 1 + secureRandomInt(2);
-      }, 90);
-
-      setTimeout(() => {
-        clearInterval(interval);
-        if (isImpostor) {
-          rBox.className = "roulette-box is-imposteur";
-          rText.textContent = "IMPOSTEUR";
-          rText.className = "roulette-text role-imposteur";
-          rHint.textContent = "Ta question est différente de la leur ! Bluffer avec assurance.";
-        } else {
-          rBox.className = "roulette-box is-reglo";
-          rText.textContent = "RÉGLO";
-          rText.className = "roulette-text role-reglo";
-          rHint.textContent = "Tu es Réglo ! Réponds naturellement à ta question.";
+    function startDebateCountdown(endsAt) {
+      clearInterval(debateInterval);
+      const timerEl = document.getElementById("debateTimerText");
+      const tick = () => {
+        const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+        const m = String(Math.floor(left / 60)).padStart(2, "0");
+        const s = String(left % 60).padStart(2, "0");
+        timerEl.textContent = `${m}:${s}`;
+        if (left <= 0 && isHost && gameState.phase === "vote") {
+          clearInterval(debateInterval);
+          finishRoundAndScore();
         }
-        document.getElementById("myQuestionText").textContent = questionText;
-        qArea.style.display = "block";
-      }, 1600);
+      };
+      tick();
+      debateInterval = setInterval(tick, 500);
     }
-
-    async function submitMyAnswer() {
-      const val = document.getElementById("myAnswerInput").value.trim();
-      if (!val) return showError("Écris une petite réponse avant d'envoyer !");
-
-      if (isHost) {
-        const check = await inspectAnswerAntiCheat(val, gameState.answers, gameState.regloQuestion);
-        gameState.answers[myId] = check.clean;
-        gameState.answerFlags[myId] = check.suspicious ? check.reason : "";
-        checkAllAnswersIn();
-      } else if (hostConn && hostConn.open) {
-        hostConn.send({ type: "SUBMIT_ANSWER", answer: val });
-        document.getElementById("answerInputZone").style.display = "none";
-        document.getElementById("answerSentZone").style.display = "block";
-      }
-      setPrivacyMask(true);
-    }
-
-    document.getElementById("btnSubmitAnswer").addEventListener("click", submitMyAnswer);
-    document.getElementById("myAnswerInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") submitMyAnswer();
-    });
 
     function renderVoteButtons(playersList) {
       const container = document.getElementById("voteButtonsList");
@@ -2233,62 +1429,567 @@
       });
     }
 
+    function renderResults(snap) {
+      const imp = snap.players.find(p => p.id === snap.impostorId);
+      document.getElementById("revealImpostorName").textContent = imp ? imp.name : "---";
+      document.getElementById("revealOutcomeText").textContent = snap.lastOutcome || "";
+      document.getElementById("revealRegloQ").textContent = snap.regloQuestion || "";
+      document.getElementById("revealImpostorQ").textContent = snap.impostorQuestion || "";
+
+      const banner = document.getElementById("winnerBanner");
+      const winner = snap.players.find(p => p.id === snap.winnerId);
+      if (winner) {
+        banner.style.display = "block";
+        document.getElementById("winnerNameText").textContent = winner.name;
+        document.getElementById("winnerSubtitleText").textContent = `Score final : ${winner.score} points`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      const board = document.getElementById("scoreBoardList");
+      board.innerHTML = "";
+      [...snap.players].sort((a, b) => b.score - a.score).forEach((p, idx) => {
+        const li = document.createElement("li");
+        li.className = "player-item";
+        li.innerHTML = `
+          <span class="player-name">#${idx + 1} ${escapeHtml(p.name)} ${p.shield ? '<span class="shield-tag">🛡️</span>' : ''}</span>
+          <span class="status-pill">${p.score} pts</span>
+        `;
+        board.appendChild(li);
+      });
+
+      document.getElementById("hostNextControls").style.display = isHost ? "block" : "none";
+      document.getElementById("guestNextWaitMsg").style.display = isHost ? "none" : "block";
+      document.getElementById("btnResetGame").style.display = winner ? "block" : "none";
+    }
+
+    function renderChat() {
+      const box = document.getElementById("chatMessagesList");
+      box.innerHTML = "";
+      (gameState.chat || []).forEach(msg => {
+        const div = document.createElement("div");
+        div.className = "chat-msg" + (msg.flagged ? " ai-flag" : "");
+        div.innerHTML = `<strong>${escapeHtml(msg.author)} :</strong> ${escapeHtml(msg.text)}${msg.note ? ` <span style="color:#fda4af;">${escapeHtml(msg.note)}</span>` : ""}`;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // =========================================================
+    // LOGIQUE DE MANCHE (HÔTE)
+    // =========================================================
+    function startNewRound() {
+      if (!isHost) return;
+      if (gameState.players.length < MIN_PLAYERS) {
+        return showError(`Il faut au moins ${MIN_PLAYERS} joueurs.`);
+      }
+
+      gameState.round += 1;
+      gameState.phase = "round";
+      gameState.answers = {};
+      gameState.votes = {};
+      gameState.lastOutcome = "";
+      gameState.winnerId = null;
+      selectedVoteTarget = null;
+      document.getElementById("btnConfirmVote").disabled = true;
+      document.getElementById("voteSentZone").style.display = "none";
+
+      const pair = pickUniqueQuestionPair(gameState.mode);
+      gameState.regloQuestion = pair.reglo;
+      gameState.impostorQuestion = pair.imposteur;
+
+      let impId = forcedNextImpostorId;
+      forcedNextImpostorId = null;
+
+      if (!impId) {
+        const chooser = gameState.players.find(p => p.chosenRole === "imposteur");
+        if (chooser) impId = chooser.id;
+      }
+
+      if (!impId) {
+        const candidates = gameState.players.filter(p => !recentImpostorIds.includes(p.id));
+        const pool = candidates.length ? candidates : gameState.players;
+        impId = pool[secureRandomInt(pool.length)].id;
+      }
+
+      gameState.players.forEach(p => { delete p.chosenRole; });
+      gameState.impostorId = impId;
+      recentImpostorIds.push(impId);
+      recentImpostorIds = recentImpostorIds.slice(-2);
+
+      broadcastState();
+      gameState.players.forEach(p => sendPrivateRoundInfo(p.id));
+    }
+
+    function checkAllAnswersIn() {
+      if (!isHost || gameState.phase !== "round") return;
+      const total = gameState.players.length;
+      const count = Object.keys(gameState.answers).length;
+      if (count >= total) {
+        gameState.phase = "vote";
+        gameState.debateEndsAt = Date.now() + DEBATE_SECONDS * 1000;
+        broadcastState();
+      } else {
+        broadcastState();
+      }
+    }
+
+    function checkAllVotesIn() {
+      if (!isHost || gameState.phase !== "vote") return;
+      const total = gameState.players.length;
+      const count = Object.keys(gameState.votes).length;
+      if (count >= total) {
+        finishRoundAndScore();
+      } else {
+        broadcastState();
+      }
+    }
+
+    function applyPointDelta(player, delta) {
+      if (delta < 0 && player.shield) {
+        player.shield = false;
+        return `${player.name} a bloqué -${Math.abs(delta)} pt avec son Bouclier.`;
+      }
+      player.score += delta;
+      return delta >= 0 ? `${player.name} +${delta} pt` : `${player.name} ${delta} pt`;
+    }
+
+    function finishRoundAndScore() {
+      if (!isHost || gameState.phase !== "vote") return;
+      clearInterval(debateInterval);
+
+      const impId = gameState.impostorId;
+      const voteCounts = {};
+      Object.values(gameState.votes).forEach(targetId => {
+        voteCounts[targetId] = (voteCounts[targetId] || 0) + 1;
+      });
+
+      let maxVotes = 0;
+      let topTargets = [];
+      Object.entries(voteCounts).forEach(([id, c]) => {
+        if (c > maxVotes) { maxVotes = c; topTargets = [id]; }
+        else if (c === maxVotes) topTargets.push(id);
+      });
+
+      const impostorCaught = topTargets.length === 1 && topTargets[0] === impId;
+      const notes = [];
+
+      if (impostorCaught) {
+        gameState.players.forEach(p => {
+          if (p.id !== impId && gameState.votes[p.id] === impId) {
+            notes.push(applyPointDelta(p, 2));
+          } else if (p.id === impId) {
+            notes.push(applyPointDelta(p, -2));
+          }
+        });
+        gameState.lastOutcome = `Démasqué ! ${notes.join(" • ")}`;
+      } else {
+        gameState.players.forEach(p => {
+          if (p.id === impId) notes.push(applyPointDelta(p, 3));
+        });
+        gameState.lastOutcome = `L'imposteur s'en sort ! ${notes.join(" • ")}`;
+      }
+
+      gameState.winnerId = computeWinnerId(gameState.players);
+      gameState.phase = "results";
+      broadcastState();
+    }
+
+    // =========================================================
+    // ROULETTE 200%
+    // =========================================================
+    function refreshRoulettePanelUI() {
+      const panel = document.getElementById("roulettePanel");
+      if (!panel.classList.contains("active")) return;
+
+      const statusEl = document.getElementById("rouletteStatusText");
+      const extraEl = document.getElementById("wheelExtraChoice");
+      const listEl = document.getElementById("wheelTargetList");
+      const spinBtn = document.getElementById("btnSpinWheel");
+
+      if (pendingWheelAction) {
+        statusEl.textContent = "Choisis ta cible ou ton rôle pour valider l'effet :";
+        extraEl.style.display = "block";
+        spinBtn.textContent = "Valider l'effet";
+        listEl.innerHTML = "";
+
+        if (pendingWheelAction === "choose_role") {
+          ["reglo", "imposteur"].forEach(role => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "vote-btn choice-btn" + (selectedWheelChoice === role ? " selected" : "");
+            btn.innerHTML = `<span>${role === "imposteur" ? "🕵️ Imposteur" : "✅ Réglo"}</span><span>Choisir</span>`;
+            btn.addEventListener("click", () => {
+              selectedWheelChoice = role;
+              refreshRoulettePanelUI();
+            });
+            listEl.appendChild(btn);
+          });
+        } else {
+          gameState.players.filter(p => p.id !== myId).forEach(p => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "vote-btn choice-btn" + (selectedWheelChoice === p.id ? " selected" : "");
+            btn.innerHTML = `<span>${escapeHtml(p.name)} (${p.score} pts)</span><span>Cibler</span>`;
+            btn.addEventListener("click", () => {
+              selectedWheelChoice = p.id;
+              refreshRoulettePanelUI();
+            });
+            listEl.appendChild(btn);
+          });
+        }
+        return;
+      }
+
+      extraEl.style.display = "none";
+      const me = gameState.players.find(p => p.id === myId);
+      const myScore = me ? me.score : 0;
+
+      if (myFreeSpins > 0) {
+        statusEl.textContent = `Tu as ${myFreeSpins} tour(s) gratuit(s).`;
+        spinBtn.disabled = false;
+        spinBtn.textContent = "🎰 Lancer (Gratuit)";
+      } else if (myScore >= SPIN_COST_POINTS) {
+        statusEl.textContent = `Coût : -${SPIN_COST_POINTS} pts (ton score : ${myScore}).`;
+        spinBtn.disabled = false;
+        spinBtn.textContent = `🎰 Lancer (-${SPIN_COST_POINTS} pts)`;
+      } else {
+        statusEl.textContent = "Pas de tour gratuit ni assez de points (3 pts min).";
+        spinBtn.disabled = true;
+        spinBtn.textContent = "Tour indisponible";
+      }
+    }
+
+    function sendWheelEffect(effectId, targetId = null, role = null) {
+      if (isHost) {
+        applyWheelEffectOnHost(myId, effectId, targetId, role);
+      } else if (hostConn?.open) {
+        hostConn.send({ type: "WHEEL_EFFECT", effectId, targetId, role });
+      }
+    }
+
+    function applyWheelEffectOnHost(actorId, effectId, targetId, role) {
+      const actor = gameState.players.find(p => p.id === actorId);
+      if (!actor) return;
+
+      if (effectId === "plus_1") actor.score += 1;
+      else if (effectId === "plus_2") actor.score += 2;
+      else if (effectId === "jackpot_5") actor.score += 5;
+      else if (effectId === "shield") actor.shield = true;
+      else if (effectId === "minus_2_target" && targetId) {
+        const t = gameState.players.find(p => p.id === targetId);
+        if (t) applyPointDelta(t, -2);
+      } else if (effectId === "minus_4_target" && targetId) {
+        const t = gameState.players.find(p => p.id === targetId);
+        if (t) applyPointDelta(t, -4);
+      } else if (effectId === "force_impostor" && targetId) {
+        forcedNextImpostorId = targetId;
+      } else if (effectId === "choose_role" && (role === "reglo" || role === "imposteur")) {
+        actor.chosenRole = role;
+      }
+
+      gameState.winnerId = computeWinnerId(gameState.players);
+      broadcastState();
+    }
+
+    // =========================================================
+    // PEERJS (HÔTE & INVITÉ)
+    // =========================================================
+    function setupHost(name, mode) {
+      myName = name;
+      gameState.mode = mode;
+      roomCode = generateRoomCode();
+      myId = PEER_PREFIX + roomCode;
+      isHost = true;
+
+      peer = new Peer(myId);
+      bindPeerVoiceEvents(peer);
+
+      peer.on("open", () => {
+        gameState.players = [{ id: myId, name: myName, score: 0, shield: false, isHost: true }];
+        saveKnownRoom(roomCode, mode);
+        startFiveMinSpinTimer();
+        renderLobby();
+        showScreen("screenLobby");
+        updateTopBar();
+      });
+
+      peer.on("connection", (conn) => {
+        conn.on("data", (msg) => handleHostMessage(conn, msg));
+        conn.on("close", () => {
+          delete guestConns[conn.peer];
+          gameState.players = gameState.players.filter(p => p.id !== conn.peer);
+          gameState.joinRequests = gameState.joinRequests.filter(r => r.id !== conn.peer);
+          broadcastState();
+        });
+      });
+
+      peer.on("error", () => showError("Erreur réseau PeerJS lors de la création du salon."));
+    }
+
+    function handleHostMessage(conn, msg) {
+      if (!msg || typeof msg !== "object") return;
+
+      if (msg.type === "JOIN_REQUEST") {
+        if (gameState.players.length >= MAX_PLAYERS) {
+          return conn.send({ type: "JOIN_DENIED", reason: "Salon complet." });
+        }
+        pendingJoinConns[conn.peer] = conn;
+        if (!gameState.joinRequests.some(r => r.id === conn.peer)) {
+          gameState.joinRequests.push({ id: conn.peer, name: String(msg.name || "Joueur").slice(0, 16) });
+        }
+        broadcastState();
+      } else if (msg.type === "SUBMIT_ANSWER") {
+        gameState.answers[conn.peer] = String(msg.answer || "").trim().slice(0, 100);
+        checkAllAnswersIn();
+      } else if (msg.type === "SUBMIT_VOTE") {
+        gameState.votes[conn.peer] = msg.targetId;
+        checkAllVotesIn();
+      } else if (msg.type === "CHAT_MSG") {
+        const sender = gameState.players.find(p => p.id === conn.peer);
+        const mod = moderateChatLocal(msg.text);
+        if (!mod.clean) return;
+        gameState.chat.push({
+          author: sender ? sender.name : "Joueur",
+          text: mod.clean,
+          flagged: mod.flagged,
+          note: mod.note
+        });
+        gameState.chat = gameState.chat.slice(-40);
+        broadcastState();
+      } else if (msg.type === "WHEEL_EFFECT") {
+        applyWheelEffectOnHost(conn.peer, msg.effectId, msg.targetId, msg.role);
+      }
+    }
+
+    function handleJoinDecision(reqId, accepted) {
+      const conn = pendingJoinConns[reqId];
+      const req = gameState.joinRequests.find(r => r.id === reqId);
+      gameState.joinRequests = gameState.joinRequests.filter(r => r.id !== reqId);
+      delete pendingJoinConns[reqId];
+
+      if (accepted && req && conn?.open) {
+        guestConns[reqId] = conn;
+        gameState.players.push({ id: reqId, name: req.name, score: 0, shield: false, isHost: false });
+        conn.send({ type: "JOIN_ACCEPTED", roomCode });
+        if (gameState.phase === "round") sendPrivateRoundInfo(reqId);
+      } else if (conn?.open) {
+        conn.send({ type: "JOIN_DENIED", reason: "Refusé par le chef." });
+      }
+      broadcastState();
+    }
+
+    function joinRoom(name, code) {
+      myName = name;
+      roomCode = code.toUpperCase();
+      isHost = false;
+      myId = PEER_PREFIX + "G-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+
+      peer = new Peer(myId);
+      bindPeerVoiceEvents(peer);
+
+      peer.on("open", () => {
+        const conn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+        hostConn = conn;
+
+        conn.on("open", () => {
+          conn.send({ type: "JOIN_REQUEST", name: myName });
+        });
+
+        conn.on("data", (msg) => {
+          if (msg.type === "JOIN_ACCEPTED") {
+            saveKnownRoom(roomCode, gameState.mode);
+            startFiveMinSpinTimer();
+            showScreen("screenLobby");
+            updateTopBar();
+          } else if (msg.type === "JOIN_DENIED") {
+            showError(msg.reason || "Entrée refusée.");
+          } else if (msg.type === "STATE_SYNC") {
+            renderFromState(msg.state);
+          } else if (msg.type === "PRIVATE_ROUND") {
+            applyPrivateRound(msg);
+          }
+        });
+
+        conn.on("close", () => showError("Déconnecté du salon."));
+      });
+
+      peer.on("error", () => showError("Salon introuvable ou connexion impossible."));
+    }
+
+    // =========================================================
+    // ÉVÉNEMENTS UI
+    // =========================================================
+    const modeSelect = document.getElementById("gameModeSelect");
+    const hardWarn = document.getElementById("hardWarningBox");
+    const syncHardWarn = () => { hardWarn.style.display = modeSelect.value === "hard" ? "block" : "none"; };
+    modeSelect.addEventListener("change", syncHardWarn);
+    syncHardWarn();
+
+    document.getElementById("btnResetHistory").addEventListener("click", () => {
+      usedPairs.clear();
+      saveUsedPairs(usedPairs);
+      showError("♻️ Historique des questions réinitialisé.");
+    });
+
+    document.getElementById("btnCreateRoom").addEventListener("click", () => {
+      const name = document.getElementById("playerNameInput").value.trim();
+      if (!name) return showError("Entre ton prénom.");
+      setupHost(name, modeSelect.value);
+    });
+
+    document.getElementById("btnJoinRoom").addEventListener("click", () => {
+      const name = document.getElementById("playerNameInput").value.trim();
+      const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+      if (!name) return showError("Entre ton prénom.");
+      if (code.length !== 4) return showError("Code à 4 lettres requis.");
+      joinRoom(name, code);
+    });
+
+    document.getElementById("btnCopyCode").addEventListener("click", () => {
+      navigator.clipboard?.writeText(roomCode);
+      showError("📋 Code copié !");
+    });
+
+    document.getElementById("btnCopyLink").addEventListener("click", () => {
+      const url = `${location.origin}${location.pathname}?room=${roomCode}`;
+      navigator.clipboard?.writeText(url);
+      showError("🔗 Lien copié !");
+    });
+
+    document.getElementById("btnStartGame").addEventListener("click", startNewRound);
+
+    document.getElementById("btnTogglePrivacy").addEventListener("click", () => {
+      isScreenMasked = !isScreenMasked;
+      document.getElementById("privacyShield").classList.toggle("active", isScreenMasked);
+      document.getElementById("secretContainer").style.display = isScreenMasked ? "none" : "block";
+      document.getElementById("btnTogglePrivacy").textContent = isScreenMasked ? "👁️ Afficher" : "🙈 Masquer";
+    });
+
+    document.getElementById("btnSubmitAnswer").addEventListener("click", () => {
+      const val = document.getElementById("myAnswerInput").value.trim();
+      if (!val) return showError("Écris une réponse.");
+      if (isHost) {
+        gameState.answers[myId] = val.slice(0, 100);
+        checkAllAnswersIn();
+      } else if (hostConn?.open) {
+        hostConn.send({ type: "SUBMIT_ANSWER", answer: val });
+        document.getElementById("answerInputZone").style.display = "none";
+        document.getElementById("answerSentZone").style.display = "block";
+      }
+    });
+
     document.getElementById("btnConfirmVote").addEventListener("click", () => {
       if (!selectedVoteTarget) return;
       if (isHost) {
         gameState.votes[myId] = selectedVoteTarget;
+        document.getElementById("voteArea").style.display = "none";
+        document.getElementById("voteSentZone").style.display = "block";
         checkAllVotesIn();
-      } else if (hostConn && hostConn.open) {
+      } else if (hostConn?.open) {
         hostConn.send({ type: "SUBMIT_VOTE", targetId: selectedVoteTarget });
         document.getElementById("voteArea").style.display = "none";
         document.getElementById("voteSentZone").style.display = "block";
       }
     });
 
-    document.getElementById("btnTabChat").addEventListener("click", () => {
-      document.getElementById("chatPane").style.display = "block";
-      document.getElementById("aiAssistantPane").style.display = "none";
-    });
-    document.getElementById("btnTabAi").addEventListener("click", () => {
-      document.getElementById("chatPane").style.display = "none";
-      document.getElementById("aiAssistantPane").style.display = "block";
+    document.getElementById("btnForceVote").addEventListener("click", () => {
+      if (isHost) finishRoundAndScore();
     });
 
-    async function sendChatMessage() {
+    document.getElementById("btnNextRound").addEventListener("click", startNewRound);
+
+    document.getElementById("btnResetGame").addEventListener("click", () => {
+      if (!isHost) return;
+      gameState.round = 0;
+      gameState.phase = "lobby";
+      gameState.winnerId = null;
+      gameState.players.forEach(p => { p.score = 0; p.shield = false; delete p.chosenRole; });
+      broadcastState();
+    });
+
+    document.getElementById("btnOpenRoulette").addEventListener("click", () => {
+      document.getElementById("roulettePanel").classList.add("active");
+      refreshRoulettePanelUI();
+    });
+
+    document.getElementById("btnCloseRoulette").addEventListener("click", () => {
+      pendingWheelAction = null;
+      selectedWheelChoice = null;
+      document.getElementById("roulettePanel").classList.remove("active");
+    });
+
+    document.getElementById("btnSpinWheel").addEventListener("click", () => {
+      if (pendingWheelAction) {
+        if (!selectedWheelChoice) return showError("Fais un choix d'abord.");
+        if (pendingWheelAction === "choose_role") {
+          sendWheelEffect("choose_role", null, selectedWheelChoice);
+        } else {
+          sendWheelEffect(pendingWheelAction, selectedWheelChoice, null);
+        }
+        pendingWheelAction = null;
+        selectedWheelChoice = null;
+        refreshRoulettePanelUI();
+        return;
+      }
+
+      const me = gameState.players.find(p => p.id === myId);
+      if (myFreeSpins > 0) {
+        myFreeSpins -= 1;
+      } else if (me && me.score >= SPIN_COST_POINTS) {
+        sendWheelEffect("plus_1"); // compensé ci-dessous via état hôte
+        me.score -= SPIN_COST_POINTS;
+      } else {
+        return showError("Tour indisponible.");
+      }
+
+      const item = roll200Wheel();
+      document.getElementById("wheelOutcomeTitle").textContent = item.label;
+      document.getElementById("wheelOutcomeOdds").textContent = item.oddsText;
+
+      if (item.id === "free_spin") {
+        myFreeSpins += 1;
+        updateTopBar();
+      } else if (item.id === "minus_2_target" || item.id === "minus_4_target" || item.id === "force_impostor" || item.id === "choose_role") {
+        pendingWheelAction = item.id;
+        selectedWheelChoice = null;
+        refreshRoulettePanelUI();
+        return;
+      } else {
+        sendWheelEffect(item.id);
+      }
+      refreshRoulettePanelUI();
+    });
+
+    document.getElementById("btnToggleVoice").addEventListener("click", toggleVoiceChat);
+
+    function sendChatMessage() {
       const inp = document.getElementById("chatInput");
       const text = inp.value.trim();
       if (!text) return;
       inp.value = "";
-
       if (isHost) {
-        const mod = await moderateChatMessage(text);
+        const mod = moderateChatLocal(text);
         if (!mod.clean) return;
         gameState.chat.push({ author: myName, text: mod.clean, flagged: mod.flagged, note: mod.note });
         gameState.chat = gameState.chat.slice(-40);
         broadcastState();
-      } else if (hostConn && hostConn.open) {
+      } else if (hostConn?.open) {
         hostConn.send({ type: "CHAT_MSG", text });
       }
     }
 
     document.getElementById("btnSendChat").addEventListener("click", sendChatMessage);
-    document.getElementById("chatInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendChatMessage();
-    });
+    document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChatMessage(); });
 
-    document.getElementById("btnAskAi").addEventListener("click", async () => {
-      const inp = document.getElementById("aiPromptInput");
-      const q = inp.value.trim();
-      if (!q) return;
-      inp.value = "";
-
-      const box = document.getElementById("aiMessagesList");
-      box.innerHTML += `<div class="chat-msg"><strong>Toi :</strong> ${escapeHtml(q)}</div>`;
-
-      const reply = await answerAssistantQuestion(q);
-      box.innerHTML += `<div class="chat-msg"><strong>✨ Assistant Gemini :</strong> ${escapeHtml(reply)}</div>`;
-      box.scrollTop = box.scrollHeight;
-    });
+    // Pré-remplissage ?room=ABCD
+    (function initFromQuery() {
+      const roomParam = new URLSearchParams(location.search).get("room");
+      if (roomParam && /^[A-Z]{4}$/i.test(roomParam)) {
+        document.getElementById("roomCodeInput").value = roomParam.toUpperCase();
+      }
+      renderKnownRooms();
+    })();
   </script>
 </body>
 </html>
